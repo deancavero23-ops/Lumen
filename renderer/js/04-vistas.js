@@ -66,6 +66,7 @@ function banners() {
   const up = S.upd || {};
   if (up.estado === 'lista') h += updBannerHTML();
   else if (up.estado === 'descargando') h += `<div class="banner info"><div class="grow"><b>${L('Descargando Lumen ' + esc(up.version || ''), 'Downloading Lumen ' + esc(up.version || ''))}</b> · ${up.pct || 0}% · ${L('puedes seguir usándolo mientras tanto', 'you can keep using it meanwhile')}</div></div>`;
+  else if (up.estado === 'error') h += `<div class="banner warn"><div class="grow"><b>⚠ ${L('La actualización se detuvo', 'The update stopped')}</b> · ${esc(up.mensaje || L('No se pudo completar; inténtalo de nuevo.', 'It could not finish; please try again.'))}</div><button class="btn small" data-act="checkUpdate">${L('Reintentar', 'Retry')}</button></div>`;
   else if (S.appUpdate?.disponible && S.appUpdate.modo === 'manual') h += `<div class="banner good"><div class="grow"><b>${L('Hay una versión nueva de Lumen', 'A new Lumen version is available')} (${esc(S.appUpdate.version)})</b> · ${L('Descárgala e instálala encima.', 'Download it and install it over this one.')}</div><button class="btn small" data-open="${esc(S.appUpdate.url)}">${L('Descargar', 'Download')}</button></div>`;
   return h;
 }

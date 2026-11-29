@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('rl', {
   getSettings: () => ipcRenderer.invoke('rl:settings:get'),
   setSettings: (s) => ipcRenderer.invoke('rl:settings:set', s),
   atencion: (texto) => ipcRenderer.send('rl:atencion', String(texto || '')),
+  aviso: (texto) => ipcRenderer.send('rl:aviso', String(texto || '')),
   info: () => ipcRenderer.invoke('rl:info'),
   open: (url) => ipcRenderer.invoke('rl:open', url),
   openFolder: (which) => ipcRenderer.invoke('rl:openFolder', which),

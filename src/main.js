@@ -244,12 +244,22 @@ function startTimers() {
 }
 function fmtBytes(b) { return (b / 1024 ** 3 >= 1 ? (b / 1024 ** 3).toFixed(1) + ' GB' : Math.round(b / 1024 ** 2) + ' MB'); }
 
-// Revisión ligera y de solo lectura: basura y actualizaciones. Avisa solo si hay algo que hacer.
+// Revisión ligera y de solo lectura: basura y actualizaciones.
+// Lumi avisa siempre del resultado (o de que no hay nada): el silencio era confuso.
+const REVISION_TIMEOUT = 3 * 60 * 1000;   // un PowerShell colgado no bloquea los avisos para siempre
 async function backgroundCheck(force) {
   const s = loadSettings();
   if (checking) return;
   if (!force && Date.now() - (s.ultimaRevision || 0) < (s.frecuenciaDias || 3) * 864e5) return;
   checking = true;
+  let vencido = false;
+  const vigia = setTimeout(() => {
+    if (!checking) return;
+    vencido = true; checking = false;
+    const aviso = T('La revisión tardó demasiado. Se reintentará más tarde.', 'The check took too long. It will be retried later.', 'Il controllo ha impiegato troppo. Si riproverà più tardi.');
+    diag(aviso);
+    notify('Lumi 🛡️', aviso, null, force);
+  }, REVISION_TIMEOUT);
   try {
     const [junk, upd] = await Promise.all([
       engine.run('limpieza', { accion: 'analizar' }).catch(() => null),
@@ -269,13 +279,14 @@ async function backgroundCheck(force) {
     // Aviso silencioso siempre disponible: pasando el ratón por el icono de la bandeja
     if (tray) tray.setToolTip(('Lumen · ' + resumen).slice(0, 127));
     if (win && !win.isDestroyed()) win.webContents.send('rl:resumen', resumen);
+    const titulo = 'Lumi 🛡️ · ' + T('Tu PC', 'Your PC', 'Il tuo PC');
     if (partes.length) {
-      notify(T('Tu PC necesita un repaso', 'Your PC needs a tune-up'), resumen + T('. Haz clic para revisarlo.', '. Click to review.'), null, force);
-    } else if (force) {
-      notify(T('Todo en orden', 'All good'), T('No hay basura importante ni actualizaciones pendientes.', 'No significant junk or pending updates.'), null, true);
+      notify(titulo, resumen + T('. Haz clic para revisarlo.', '. Click to review.'), null, force);
+    } else {
+      notify(titulo, T('Revisión hecha: no hay basura importante ni actualizaciones pendientes.', 'Check done: no significant junk or pending updates.', 'Controllo fatto: non ci sono file inutili importanti né aggiornamenti in sospeso.'), null, force);
     }
     return resumen;
-  } finally { checking = false; }
+  } finally { clearTimeout(vigia); if (!vencido) checking = false; }
 }
 
 // Una sola instancia abierta
@@ -326,6 +337,8 @@ if (!app.requestSingleInstanceLock()) {
     const recien = typeof s.relanzarEnBandeja === 'number' && Date.now() - s.relanzarEnBandeja < 10 * 60 * 1000;
     const enBandeja = BACKGROUND || recien;
     if (s.relanzarEnBandeja) s = paso('ajustes2', () => saveSettings({ ...s, relanzarEnBandeja: false })) || s;
+    // La revisión automática sigue siendo opt-in: quien eligió "Ahora no" no espiará su PC.
+    // Aun así, Ajustes siempre ofrece "Revisar ahora" y Lumi comenta el resultado.
     if (s.inicioWindows || enBandeja) paso('bandeja', () => { createTray(); startTimers(); });
     if (!enBandeja) paso('ventana', () => createWindow());
     paso('actualizador', () => initUpdater());
@@ -461,15 +474,25 @@ ipcMain.on('rl:atencion', (e, texto) => {
   if (!win || win.isDestroyed()) return;
   if (!win.isFocused()) { win.flashFrame(true); notify('Lumen', String(texto).slice(0, 200), null, true); }
 });
+// Los globitos de Lumi también avisan por Windows si la ventana no está enfocada.
+ipcMain.on('rl:aviso', (e, texto) => {
+  if (!win || win.isDestroyed() || win.isFocused()) return;
+  notify('Lumi 🛡️', String(texto || '').slice(0, 200));
+});
 
 // Cuando la actualización está lista y nadie está mirando, se instala sola
 function installWhenIdle() {
   if (updateState.estado !== 'lista') return;
   const visible = win && !win.isDestroyed() && win.isVisible();
   if (visible) return;               // con ventana abierta decide la cuenta atrás de la interfaz
-  if (rendererBusy) return setTimeout(installWhenIdle, 30 * 1000);
-  // Nunca se actualiza en mitad de una partida: espera a que el Modo Juego termine
-  if (juegoEstado()) return setTimeout(installWhenIdle, 60 * 1000);
+  if (rendererBusy || juegoEstado()) {
+    if (++esperandoOcio > 20) {      // 10 minutos esperando: se explica y se reintenta al reiniciar
+      sendUpdate({ estado: 'error', mensaje: T('La actualización sigue lista, pero Lumen no encontró un momento libre para instalarla. Ciérralo y ábrelo de nuevo.', 'The update is ready, but Lumen could not find a free moment to install it. Close and reopen Lumen.', 'L\'aggiornamento è pronto, ma Lumen non ha trovato un momento libero per installarlo. Chiudi e riapri il programma.') });
+      return;
+    }
+    return setTimeout(installWhenIdle, rendererBusy ? 30 * 1000 : 60 * 1000);
+  }
+  esperandoOcio = 0;
   saveSettings({ ...loadSettings(), relanzarEnBandeja: tray ? Date.now() : false });
   doInstall();
 }
@@ -499,6 +522,7 @@ function instaladorSeguro(origen, huella) {
   return copia;
 }
 let descargaOficial = null;   // { archivo, huella } que deja electron-updater
+let esperandoOcio = 0;        // evita esperar indefinidamente mientras hay tareas o un juego abierto
 
 function doInstall() {
   diag('Se cierra para instalar la actualización');
@@ -532,6 +556,27 @@ function updLog(msg) {
   try { fs.appendFileSync(path.join(app.getPath('userData'), 'actualizador.log'), `[${new Date().toISOString()}] v${pkg.version} ${msg}\n`); } catch {}
 }
 let updaterTries = 0;
+let updaterChequeando = false;
+let tiempoCheck = null;
+// Ninguna petición a GitHub debe quedar esperando para siempre.
+function conLimite(promesa, ms, mensaje) {
+  let id;
+  const caduca = new Promise((_, rej) => { id = setTimeout(() => rej(new Error(mensaje || 'tiempo de espera agotado')), ms); });
+  return Promise.race([Promise.resolve(promesa), caduca]).finally(() => clearTimeout(id));
+}
+// GitHub puede no responder: una comprobación colgada no debe dejar el estado en "buscando" para siempre.
+function comprobarActualizacion() {
+  if (!autoUpdater || updaterChequeando) return Promise.resolve();
+  updaterChequeando = true;
+  tiempoCheck = setTimeout(() => {
+    updaterChequeando = false;
+    updLog('La comprobación de actualizaciones tardó demasiado; se reintentará más tarde');
+    if (updateState.estado === 'buscando') sendUpdate({ estado: 'al-dia', revisado: Date.now() });
+  }, 45 * 1000);
+  return Promise.resolve(autoUpdater.checkForUpdates()).catch((e) => {
+    updLog('checkForUpdates: ' + (e && e.message || e));
+  }).finally(() => { clearTimeout(tiempoCheck); updaterChequeando = false; });
+}
 function initUpdater() {
   if (DEMO || !app.isPackaged) return;
   try { ({ autoUpdater } = require('electron-updater')); }
@@ -553,6 +598,7 @@ function initUpdater() {
   autoUpdater.on('update-downloaded', (i) => {
     const f = (i.files || []).find((x) => /\.exe$/i.test(x.url)) || {};
     descargaOficial = { archivo: i.downloadedFile, huella: f.sha512 || i.sha512 };
+    esperandoOcio = 0;
     sendUpdate({ estado: 'lista', version: i.version }); installWhenIdle();
   });
   autoUpdater.on('error', (e) => {
@@ -561,8 +607,8 @@ function initUpdater() {
     // Si el actualizador oficial falla, se intenta con el plan B (misma descarga, comprobada igual)
     if (updateState.estado !== 'lista' && updateState.estado !== 'descargando') setTimeout(() => fallbackCheck().catch((er) => updLog('Plan B: ' + er)), 5000);
   });
-  setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 5000);
-  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 60 * 60 * 1000);
+  setTimeout(() => comprobarActualizacion(), 5000);
+  setInterval(() => comprobarActualizacion(), 6 * 60 * 60 * 1000);
 }
 
 // ---------- Reportar un problema ----------
@@ -771,32 +817,42 @@ let fallbackBusy = false;
 async function fallbackCheck() {
   if (!app.isPackaged || DEMO || fallbackBusy || updateState.estado === 'lista') return false;
   fallbackBusy = true;
+  const control = new AbortController();
+  let vigia = setTimeout(() => control.abort(), 40000);
+  const latido = () => { clearTimeout(vigia); vigia = setTimeout(() => control.abort(), 40000); };
   try {
-    const j = await latestRelease();
+    const j = await latestRelease(control.signal);
     const v = String(j.tag_name || '').replace(/^v/i, '');
     if (!newer(v, pkg.version)) { sendUpdate({ estado: 'al-dia', revisado: Date.now() }); return false; }
     const assets = j.assets || [];
     const exe = assets.find((a) => /^Lumen-Instalador-.*\.exe$/i.test(a.name));
     const yml = assets.find((a) => a.name === 'latest.yml');
     if (!exe || !yml) throw new Error('la versión ' + v + ' aún no tiene sus archivos');
-    const ymlTxt = await (await net.fetch(yml.browser_download_url)).text();
+    const ymlTxt = await (await net.fetch(yml.browser_download_url, { signal: control.signal })).text();
     const m = ymlTxt.match(/^sha512:\s*(\S+)/m);
     if (!m) throw new Error('latest.yml sin huella');
     sendUpdate({ estado: 'descargando', version: v, pct: 0 });
-    const r = await net.fetch(exe.browser_download_url);
+    const r = await net.fetch(exe.browser_download_url, { signal: control.signal });
     if (!r.ok) throw new Error('descarga ' + r.status);
     const total = Number(r.headers.get('content-length')) || exe.size || 0;
     const file = path.join(os.tmpdir(), exe.name);
     const hash = require('crypto').createHash('sha512');
     const out = fs.createWriteStream(file);
+    out.on('error', () => control.abort());
     const reader = r.body.getReader();
     let got = 0, lastPct = -1;
     for (;;) {
-      const { done, value } = await reader.read();
+      const { done, value } = await reader.read();   // si la red se corta, el vigilante aborta
+      latido();
       if (done) break;
       const b = Buffer.from(value);
       hash.update(b); got += b.length;
-      if (!out.write(b)) await new Promise((res) => out.once('drain', res));
+      if (!out.write(b)) await conLimite(new Promise((res, rej) => {
+        const limpia = () => { out.removeListener('drain', listo); out.removeListener('error', fallo); };
+        const listo = () => { limpia(); res(); };
+        const fallo = (e) => { limpia(); rej(e); };
+        out.once('drain', listo); out.once('error', fallo);
+      }), 15000, 'la escritura del instalador se detuvo');
       const pct = total ? Math.floor((got / total) * 100) : 0;
       if (pct !== lastPct) { lastPct = pct; sendUpdate({ estado: 'descargando', version: v, pct }); }
     }
@@ -811,7 +867,7 @@ async function fallbackCheck() {
     updLog('Plan B falló: ' + (e && e.message || e));
     if (updateState.estado !== 'lista') sendUpdate({ estado: 'error', mensaje: String(e && e.message || e).slice(0, 200) });
     return false;
-  } finally { fallbackBusy = false; }
+  } finally { clearTimeout(vigia); fallbackBusy = false; }
 }
 function relaunchHelper(extraWait) {
   // Reabre Lumen al terminar la actualización.
@@ -874,15 +930,15 @@ function relaunchHelper(extraWait) {
   }
 }
 
-async function latestRelease() {
-  const r = await net.fetch(`https://api.github.com/repos/${pkg.lumen.repo}/releases/latest`, { headers: { 'User-Agent': 'Lumen' } });
+async function latestRelease(signal) {
+  const r = await net.fetch(`https://api.github.com/repos/${pkg.lumen.repo}/releases/latest`, { headers: { 'User-Agent': 'Lumen' }, signal });
   if (!r.ok) throw new Error('GitHub ' + r.status);
   return r.json();
 }
 async function checkManually() {
   if (autoUpdater) {
     try {
-      const r = await autoUpdater.checkForUpdates();
+      const r = await conLimite(autoUpdater.checkForUpdates(), 45000, 'La comprobación tardó demasiado');
       const v = r && r.updateInfo && r.updateInfo.version;
       return { modo: 'auto', disponible: !!(v && newer(v, pkg.version)), version: v, estado: updateState.estado };
     } catch (e) { return { modo: 'auto', disponible: false, error: String(e.message || e) }; }
@@ -891,7 +947,7 @@ async function checkManually() {
   if (app.isPackaged && !DEMO) {
     if (updateState.estado === 'lista' || updateState.estado === 'descargando') return { modo: 'auto', disponible: true, version: updateState.version, estado: updateState.estado };
     try {
-      const j = await latestRelease();
+      const j = await conLimite(latestRelease(), 30000, 'GitHub no respondió');
       const ultima = String(j.tag_name || '').replace(/^v/i, '');
       const hay = newer(ultima, pkg.version);
       if (hay) fallbackCheck().catch(() => {});
@@ -900,7 +956,7 @@ async function checkManually() {
   }
   // Modo desarrollo: solo consultar la última versión publicada
   try {
-    const j = await latestRelease();
+    const j = await conLimite(latestRelease(), 30000, 'GitHub no respondió');
     const ultima = String(j.tag_name || '').replace(/^v/i, '');
     return { modo: 'manual', disponible: newer(ultima, pkg.version), version: ultima, url: j.html_url };
   } catch { return { modo: 'manual', disponible: false, error: 'sin conexión' }; }

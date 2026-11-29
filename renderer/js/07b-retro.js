@@ -47,7 +47,11 @@ function animoActual() {
 // Reacción breve (p. ej. guiño al terminar una limpieza)
 function retroReacciona(animo, msg, ms = 4000) {
   RETRO.flash = animo; RETRO.flashHasta = Date.now() + ms;
-  if (msg) retroDice(msg, ms + 1500);
+  if (msg) {
+    retroDice(msg, ms + 1500);
+    // Si la ventana no está enfocada, Lumi lo dice también como aviso de Windows.
+    if (typeof rl !== 'undefined' && rl.aviso) rl.aviso(msg);
+  }
   renderLumi();
   setTimeout(renderLumi, ms + 50);
 }

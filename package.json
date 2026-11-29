@@ -1,7 +1,7 @@
 {
   "name": "lumen",
   "productName": "Lumen",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Limpia, desinstala sin dejar restos, revisa tu hardware y mantiene tus drivers al día. Guided in Spanish, Italian and English.",
   "main": "src/main.js",
   "author": "Lumen contributors (based on RetroLimpia by Retropunk94)",

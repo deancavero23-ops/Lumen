@@ -50,7 +50,16 @@ const D = {
     lumiScan: 'Estoy mirando… tranquilo, no cambio nada.',
     lumiDone: 'Listo. Encontré cosas que se podrían limpiar.',
     lumiDemo: 'Esto es solo una demo: tu móvil está a salvo.',
-    instalado: 'Se abrió el diálogo de instalación.'
+    instalado: 'Se abrió el diálogo de instalación.',
+    instalando: 'Abriendo el instalador…', instalCancelada: 'Instalación cancelada. Puedes repetirla cuando quieras.',
+    instalTimeout: 'El diálogo tardó demasiado. Usa ⋮ → Añadir a pantalla de inicio.',
+    instalError: 'No se pudo abrir el diálogo de instalación.',
+    actualizando: 'Actualizando Lumen… no cierres la app.', actualizado: 'Lumen ya está actualizado.',
+    pcAviso: 'La revisión real de tu PC solo está en Lumen para Windows. Esta PWA es una demo.',
+    pcBoton: 'Versión para Windows', pcRecordatorio: 'Avísame de revisar mi PC',
+    pcRecordatorioOn: 'Recordatorio activo · aviso una vez al día',
+    avisoPC: 'Lumen: revisa tu PC con la versión de Windows.',
+    pcSinNotificaciones: 'Este navegador no permite avisos; abre Lumen para ver el recordatorio.'
   },
   it: {
     demoChip: '🛡️ Demo · non pulisce il telefono', language: 'Lingua', greeting: '🛡️ Ciao! Sono Lumi',
@@ -100,7 +109,16 @@ const D = {
     lumiScan: 'Sto guardando… tranquillo, non cambio niente.',
     lumiDone: 'Fatto. Ho trovato alcune cose da pulire.',
     lumiDemo: 'Questa è solo una demo: il tuo telefono è al sicuro.',
-    instalado: 'Si è aperta la finestra di installazione.'
+    instalado: 'Si è aperta la finestra di installazione.',
+    instalando: 'Apertura dell’installer…', instalCancelada: 'Installazione annullata. Puoi riprovare quando vuoi.',
+    instalTimeout: 'La finestra ha impiegato troppo. Usa ⋮ → Aggiungi a schermata Home.',
+    instalError: 'Impossibile aprire la finestra di installazione.',
+    actualizando: 'Aggiornamento di Lumen… non chiudere l’app.', actualizado: 'Lumen è aggiornato.',
+    pcAviso: 'Il controllo reale del PC è solo in Lumen per Windows. Questa PWA è una demo.',
+    pcBoton: 'Versione per Windows', pcRecordatorio: 'Ricordami di controllare il PC',
+    pcRecordatorioOn: 'Promemoria attivo · avviso una volta al giorno',
+    avisoPC: 'Lumen: controlla il PC con la versione Windows.',
+    pcSinNotificaciones: 'Questo browser non consente le notifiche; apri Lumen per vedere il promemoria.'
   },
   en: {
     demoChip: '🛡️ Demo · does not clean your phone', language: 'Language', greeting: "🛡️ Hi! I'm Lumi",
@@ -150,7 +168,16 @@ const D = {
     lumiScan: "Taking a look… don't worry, I change nothing.",
     lumiDone: 'Done. I found a few things that could be cleaned.',
     lumiDemo: 'This is just a demo: your phone is safe.',
-    instalado: 'The install dialog was opened.'
+    instalado: 'The install dialog was opened.',
+    instalando: 'Opening the installer…', instalCancelada: 'Installation cancelled. You can try again anytime.',
+    instalTimeout: 'The dialog took too long. Use ⋮ → Add to Home screen.',
+    instalError: 'Could not open the install dialog.',
+    actualizando: 'Updating Lumen… keep the app open.', actualizado: 'Lumen is up to date.',
+    pcAviso: 'Real PC cleanup is only in Lumen for Windows. This PWA is a demo.',
+    pcBoton: 'Windows version', pcRecordatorio: 'Remind me to check my PC',
+    pcRecordatorioOn: 'Reminder on · notified once a day',
+    avisoPC: 'Lumen: check your PC with the Windows version.',
+    pcSinNotificaciones: 'This browser does not allow notifications; open Lumen to see the reminder.'
   }
 };
 
@@ -188,6 +215,8 @@ function aplicarIdioma() {
   if (chkAnuncios && $('#estadoBloqueo')) {
     $('#estadoBloqueo').textContent = t(chkAnuncios.checked ? 'anunciosActivo' : 'anunciosInactivo');
   }
+  const estadoPC = $('#estadoPcRecordatorio');
+  if (estadoPC) estadoPC.textContent = localStorage.getItem('lumen-pc-recordatorio') === '1' ? t('pcRecordatorioOn') : '';
   pintarBateria();
 }
 
@@ -304,28 +333,31 @@ function inicializarDemo() {
 
     const retardo = ahorroActivo() ? 320 : 130;
     const salto = ahorroActivo() ? 14 : 4;
-    let p = 0;
+    let p = 0, terminado = false;
+    const finalizar = () => {
+      if (terminado) return;
+      terminado = true;
+      clearInterval(tmr); clearTimeout(vigia);
+      $('#barra').style.width = '100%';
+      $('#lumi').classList.remove('scanning');
+      $('#lumi').classList.add('happy');
+      $('#estado').textContent = t('listo');
+      $('#nArchivos').textContent = String(18 + Math.floor(Math.random() * 40));
+      $('#nEspacio').textContent = (80 + Math.floor(Math.random() * 260)) + ' MB';
+      $('#nApps').textContent = String(30 + Math.floor(Math.random() * 50));
+      $('#resultado').hidden = false;
+      boton.disabled = false;
+      hablar(t('lumiDone'), 4200);
+      setTimeout(() => $('#lumi').classList.remove('happy'), 1200);
+    };
     const tmr = setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden) return;   // no gastar batería en segundo plano
       p += salto + Math.floor(Math.random() * 7);
-      if (p >= 100) {
-        p = 100;
-        clearInterval(tmr);
-        setTimeout(() => {
-          $('#lumi').classList.remove('scanning');
-          $('#lumi').classList.add('happy');
-          $('#estado').textContent = t('listo');
-          $('#nArchivos').textContent = String(18 + Math.floor(Math.random() * 40));
-          $('#nEspacio').textContent = (80 + Math.floor(Math.random() * 260)) + ' MB';
-          $('#nApps').textContent = String(30 + Math.floor(Math.random() * 50));
-          $('#resultado').hidden = false;
-          boton.disabled = false;
-          hablar(t('lumiDone'), 4200);
-          setTimeout(() => $('#lumi').classList.remove('happy'), 1200);
-        }, 350);
-      }
+      if (p >= 100) { finalizar(); return; }
       $('#barra').style.width = p + '%';
     }, retardo);
+    // Antes, si la pestaña pasaba a segundo plano la barra se paraba y el botón no volvía a activarse.
+    const vigia = setTimeout(finalizar, 20000);
   });
 
   $$('[data-demo]').forEach((b) => b.addEventListener('click', () => {
@@ -379,20 +411,74 @@ async function inicializarBateria() {
   aplicarAhorro();
 }
 
+function conLimite(promesa, ms) {
+  let id;
+  const caduca = new Promise((_, rej) => { id = setTimeout(() => rej(new Error('timeout')), ms); });
+  return Promise.race([Promise.resolve(promesa), caduca]).finally(() => clearTimeout(id));
+}
+
+async function instalarPWA() {
+  if (!promptInstalar) { toast(t('installHint')); hablar(t('installHint'), 5000); return; }
+  const evento = promptInstalar;
+  promptInstalar = null;                       // no se puede volver a usar el mismo evento
+  $('#estadoInstalacion').textContent = t('instalando');
+  try {
+    await conLimite(evento.prompt(), 15000);
+    const eleccion = await conLimite(evento.userChoice, 30000);
+    toast(eleccion && eleccion.outcome === 'accepted' ? t('instalado') : t('instalCancelada'));
+  } catch (e) {
+    toast(e && e.message === 'timeout' ? t('instalTimeout') : t('instalError'));
+  } finally {
+    $('#estadoInstalacion').textContent = t('installHint');
+  }
+}
+
 function inicializarInstalacion() {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptInstalar = e; });
-  $('#instalar').addEventListener('click', async () => {
-    if (promptInstalar) {
-      await promptInstalar.prompt();
-      await promptInstalar.userChoice;
-      promptInstalar = null;
-      toast(t('instalado'));
-    } else {
-      toast(t('installHint'));
-      hablar(t('installHint'), 5000);
-    }
-  });
+  $('#instalar').addEventListener('click', instalarPWA);
   window.addEventListener('appinstalled', () => toast(t('instalado')));
+}
+
+// Recordatorio opt-in: la PWA no puede revisar el PC, solo recordar que se haga con la app de Windows.
+async function mostrarAvisoPC() {
+  toast(t('avisoPC'));
+  hablar(t('avisoPC'), 4200);
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem('lumen-pc-aviso-dia') === hoy) return;
+  localStorage.setItem('lumen-pc-aviso-dia', hoy);
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+    toast(t('pcSinNotificaciones'));
+    return;
+  }
+  const icono = new URL('../img/icon-180.png', document.baseURI).href;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (reg && reg.showNotification) await reg.showNotification('🛡️ Lumi · Lumen', { body: t('avisoPC'), icon: icono, tag: 'lumen-pc', data: { url: new URL('../app/', document.baseURI).href } });
+    else { const n = new Notification('🛡️ Lumi · Lumen', { body: t('avisoPC'), icon: icono, tag: 'lumen-pc' }); n.onclick = () => window.focus(); }
+  } catch (e) { toast(t('pcSinNotificaciones')); }
+}
+
+function inicializarRecordatorioPC() {
+  const btn = $('#pcRecordatorio'), estado = $('#estadoPcRecordatorio');
+  if (!btn || !estado) return;
+  const puesto = () => localStorage.getItem('lumen-pc-recordatorio') === '1';
+  const pintar = () => {
+    btn.setAttribute('aria-pressed', puesto() ? 'true' : 'false');
+    estado.textContent = puesto() ? t('pcRecordatorioOn') : '';
+  };
+  pintar();
+  btn.addEventListener('click', async () => {
+    if (puesto()) { localStorage.setItem('lumen-pc-recordatorio', '0'); pintar(); return; }
+    if (typeof Notification === 'undefined') { toast(t('pcSinNotificaciones')); return; }
+    let permiso = Notification.permission;
+    if (permiso === 'default') { try { permiso = await Notification.requestPermission(); } catch (e) { permiso = 'denied'; } }
+    if (permiso !== 'granted') { toast(t('pcSinNotificaciones')); estado.textContent = t('pcSinNotificaciones'); return; }
+    localStorage.setItem('lumen-pc-recordatorio', '1');
+    pintar();
+    toast(t('pcRecordatorioOn'));
+    await mostrarAvisoPC();
+  });
+  if (puesto()) setTimeout(() => mostrarAvisoPC(), 3000);
 }
 
 function configurarSW() {
@@ -423,10 +509,27 @@ function inicializarAnuncios() {
   configurarSW();
 }
 
+function avisarActualizacion(sw) {
+  if (!sw) return;
+  toast(t('actualizando'));
+  const mostrar = () => toast(t('actualizado'));
+  sw.addEventListener('statechange', () => { if (sw.state === 'installed') mostrar(); });
+  if (sw.state === 'installed') mostrar();
+}
+
 function registrarSW() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('../sw.js').then(configurarSW).catch(() => {});
-  }
+  if (!('serviceWorker' in navigator)) return;
+  const teniaControl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('../sw.js').then((reg) => {
+    configurarSW();
+    avisarActualizacion(reg.installing);
+    reg.addEventListener('updatefound', () => avisarActualizacion(reg.installing));
+    reg.addEventListener('controllerchange', () => {
+      if (!teniaControl || window._lumenRecargando) return;   // no recargar en el primer arranque
+      window._lumenRecargando = true;
+      location.reload();
+    });
+  }).catch(() => {});
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -441,6 +544,7 @@ document.addEventListener('DOMContentLoaded', () => {
   inicializarBateria();
   inicializarAnuncios();
   inicializarInstalacion();
+  inicializarRecordatorioPC();
   gestionarParpadeo();
   registrarSW();
 });

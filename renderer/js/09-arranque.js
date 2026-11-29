@@ -11,7 +11,19 @@
   if (!S.settings.confianzaVista) showTrust();
   else if (!S.settings.tourVisto) startTour();
   else if (!S.settings.recordatoriosPreguntado) showReminders();
-  rl.onUpdate((st) => { const was = S.upd && S.upd.estado; S.upd = st; if (was === 'descargando' && st.estado === 'lista') S.updHide = false; setTimeout(renderUpdWin, 0); if (st.estado !== 'lista') S.updCount = null; if (was !== st.estado) render(); else { const el = document.getElementById('updBanner'); if (el) el.outerHTML = updBannerHTML(); else if (st.estado === 'descargando') render(); } });
+  rl.onUpdate((st) => {
+    const was = S.upd && S.upd.estado;
+    S.upd = st;
+    if (was === 'descargando' && st.estado === 'lista') S.updHide = false;
+    setTimeout(renderUpdWin, 0);
+    if (st.estado !== 'lista') S.updCount = null;
+    if (st.estado === 'error' && was !== 'error') {
+      S.updInstalling = false;
+      toast('⚠ ' + (st.mensaje || L('La actualización se detuvo. Pulsa «Reintentar».', 'The update stopped. Press "Retry".')), 'err');
+    }
+    if (was !== st.estado) render();
+    else { const el = document.getElementById('updBanner'); if (el) el.outerHTML = updBannerHTML(); else if (st.estado === 'descargando') render(); }
+  });
   // ¿Venimos de una actualización? Se avisa una sola vez
   if (S.settings.ultimaVersion && S.settings.ultimaVersion !== S.info.version) {
     const desde = S.settings.ultimaVersion;
@@ -19,7 +31,12 @@
   }
   if (S.settings.ultimaVersion !== S.info.version) rl.setSettings({ ultimaVersion: S.info.version }).then((st) => { S.settings = st; });
   rl.onSettings((st) => { S.settings = st; render(); });
-  rl.onResumen(async () => { S.settings = await rl.getSettings(); render(); });
+  rl.onResumen(async (resumen) => {
+    S.settings = await rl.getSettings();
+    render();
+    // Lumi dice lo que acaba de revisar, también cuando no hay nada que hacer.
+    if (resumen) retroReacciona('piensa', L(`Revisión de seguridad del PC: ${resumen}.`, `PC security check: ${resumen}.`), 6000);
+  });
   rl.updateState().then((st) => {
     S.upd = st;
     // Sin actualizador automático (modo desarrollo): solo avisamos

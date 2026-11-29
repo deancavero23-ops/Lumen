@@ -47,9 +47,9 @@ Ve a **[Releases](../../releases/latest)** y descarga **`Lumen-Instalador-x.y.z.
 | **Hardware y salud** | CPU, gráfica, RAM, placa, BIOS, batería. **Salud y desgaste de los discos**, temperaturas y consejos fáciles de entender. |
 | **Drivers** | Dispositivos con problemas, drivers antiguos y copia de seguridad de tus drivers. Solo fuentes oficiales: Windows Update y la app de NVIDIA, AMD o Intel. |
 | **Actualizaciones** | Windows, drivers y programas (con winget): marca los que quieras o actualiza **todo de una vez**. |
-| **Recordatorios** | Opcional: arranca en silencio con Windows y te avisa con una notificación cuando hay basura acumulada o actualizaciones pendientes. |
+| **Recordatorios** | Con la ventana abierta, Lumi avisa del resultado de la revisión (también cuando no hay nada). Si activas el inicio con Windows, sigue avisando en segundo plano. Los avisos se pueden silenciar desde la bandeja o en Ajustes. |
 | **Procesos (avanzado)** | Qué consume más CPU y RAM ahora mismo, con opción de cerrarlo. Los procesos vitales de Windows están protegidos. |
-| **Se actualiza solo** | Busca versión nueva en GitHub, descarga solo lo que cambió y se instala sola: con una cuenta atrás si lo estás usando (con botón "Más tarde") o en silencio si está en la bandeja. |
+| **Se actualiza solo** | Busca versión nueva en GitHub, descarga solo lo que cambió y se instala sola: con una cuenta atrás si lo estás usando (con botón "Más tarde") o en silencio si está en la bandeja. Si GitHub tarda o la descarga se corta, muestra el error y un botón «Reintentar» en vez de quedarse en "Instalando…". |
 | **Deshacer** | Punto de restauración antes de cada cambio y **cuarentena de 7 días** con botón de restaurar. |
 
 ## Lumen vs Microsoft PC Manager

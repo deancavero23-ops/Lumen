@@ -251,7 +251,15 @@ document.addEventListener('click', async (e) => {
       else toast(r.modo === 'auto' ? L(`Versión ${r.version} encontrada: se está descargando sola.`, `Version ${r.version} found: downloading by itself.`) : L(`Hay una versión nueva: ${r.version}.`, `New version: ${r.version}.`));
       return render();
     }
-    case 'installUpdate': S.updInstalling = true; S.updLater = false; S.updHide = false; render(); renderUpdWin(); return rl.installUpdate();
+    case 'installUpdate': {
+      S.updInstalling = true; S.updLater = false; S.updHide = false; render(); renderUpdWin();
+      const ok = await rl.installUpdate();
+      if (ok === false) {   // antes se quedaba para siempre en "Instalando…"
+        S.updInstalling = false; render();
+        toast(L('No se pudo iniciar la instalación. Se volverá a intentar.', 'Could not start the install. It will be retried.'), 'err');
+      }
+      return ok;
+    }
     case 'updLater': S.updLater = true; S.updCount = null; renderUpdWin(); return render();
     case 'updHide': S.updHide = true; renderUpdWin(); return render();
   }

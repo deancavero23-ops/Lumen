@@ -731,5 +731,12 @@
     "No se pudo activar.":  "Impossibile attivare.",
     "Ya no arrancará con Windows.":  "Non si avvierà più in Windows.",
     "Espera a que termine la tarea actual.":  "Attendi il completamento dell\u0027attività corrente.",
-    "Lumen se actualizó a la versión ${S.info.version}. ¡Ya estás al día!":  "Lumen è stato aggiornato alla versione ${S.info.version}. Ora sei aggiornato!"
+    "Lumen se actualizó a la versión ${S.info.version}. ¡Ya estás al día!":  "Lumen è stato aggiornato alla versione ${S.info.version}. Ora sei aggiornato!",
+    "No se pudo iniciar la instalación. Se volverá a intentar.":  "Impossibile avviare l'installazione. Si riproverà.",
+    "La actualización se detuvo":  "L'aggiornamento si è interrotto",
+    "No se pudo completar; inténtalo de nuevo.":  "Non è stato possibile completare; riprova.",
+    "Reintentar":  "Riprova",
+    "La actualización se detuvo. Pulsa «Reintentar».":  "L'aggiornamento si è interrotto. Premi «Riprova».",
+    "Revisión de seguridad del PC":  "Controllo di sicurezza del PC",
+    "Revisión de seguridad del PC: ${resumen}.":  "Controllo di sicurezza del PC: ${resumen}."
 }

@@ -2,6 +2,31 @@
   "_info": "Notas de cada versión. Se muestran en Lumen después de actualizarse y en la página de la versión en GitHub. REGLA: cada versión nueva añade aquí sus notas, en palabras sencillas.",
   "versiones": [
     {
+      "version": "1.0.1",
+      "fecha": "2026-11-29",
+      "es": [
+        "Lumi avisa siempre del resultado de la revisión del PC, incluso cuando no hay nada que limpiar.",
+        "Ajustes muestra siempre «Revisar ahora» y el resultado de la última revisión.",
+        "La actualización ya no se queda colgada: si GitHub tarda o se corta la descarga, aparece un aviso con «Reintentar».",
+        "Los mensajes de Lumi también llegan como notificación de Windows cuando la ventana no está enfocada.",
+        "La web/PWA explica que la revisión real del PC solo está en Windows y ofrece un recordatorio opcional."
+      ],
+      "en": [
+        "Lumi now reports the result of every PC check, even when there is nothing to clean.",
+        "Settings always shows 'Check now' and the result of the last check.",
+        "Updates no longer hang: a slow GitHub response or a broken download shows a Retry notice.",
+        "Lumi's messages also appear as Windows notifications when the window is not focused.",
+        "The PWA explains that real PC cleanup is Windows-only and offers an optional reminder."
+      ],
+      "it": [
+        "Lumi avvisa sempre del risultato del controllo del PC, anche quando non c'è nulla da pulire.",
+        "Le Impostazioni mostrano sempre «Controlla ora» e il risultato dell'ultimo controllo.",
+        "Gli aggiornamenti non si bloccano più: se GitHub è lento o il download si interrompe, compare un avviso con «Riprova».",
+        "I messaggi di Lumi arrivano anche come notifiche di Windows quando la finestra non è attiva.",
+        "La PWA spiega che il controllo reale del PC è solo per Windows e offre un promemoria facoltativo."
+      ]
+    },
+    {
       "version": "1.0.0",
       "fecha": "2026-11-26",
       "es": [

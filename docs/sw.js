@@ -1,5 +1,6 @@
 /* Lumen PWA: caché offline y filtro de publicidad dentro de la app. */
-const CACHE = 'lumen-app-v20-0-0';
+const CACHE = 'lumen-app-v21-0-0';
+const TIMEOUT_ARCHIVO = 8000;
 // El scope del service worker es /Lumen/ en GitHub Pages y / en una prueba local.
 const BASE = self.registration.scope;
 const RUTAS = [
@@ -30,8 +31,37 @@ self.addEventListener('message', (e) => {
   if (e.data && e.data.tipo === 'config') bloquearAnuncios = e.data.bloquearAnuncios !== false;
 });
 
+// Un archivo lento o ausente no debe dejar la actualización esperando para siempre.
+function conLimite(promesa, ms) {
+  return new Promise((resolve, reject) => {
+    const id = setTimeout(() => reject(new Error('tiempo de espera agotado')), ms);
+    promesa.then(
+      (valor) => { clearTimeout(id); resolve(valor); },
+      (error) => { clearTimeout(id); reject(error); }
+    );
+  });
+}
+
+async function precargar() {
+  const c = await caches.open(CACHE);
+  const resultados = await Promise.allSettled(ARCHIVOS.map((url) => conLimite(c.add(url), TIMEOUT_ARCHIVO)));
+  const fallos = resultados.filter((r) => r.status === 'rejected').length;
+  if (fallos) console.warn(`Lumen: ${fallos}/${ARCHIVOS.length} archivos no se cachearon; se usarán solo los disponibles.`);
+}
+
+// Al tocar el aviso del recordatorio se abre la PWA, no una pestaña en blanco.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const destino = (e.notification.data && e.notification.data.url) || new URL('app/', BASE).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((lista) => {
+    const abierta = lista.find((c) => c.url.startsWith(BASE));
+    if (abierta) return abierta.focus();
+    return clients.openWindow(destino);
+  }));
+});
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(precargar().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -54,7 +84,7 @@ self.addEventListener('fetch', (e) => {
       const red = fetch(req).then((res) => {
         if (res && res.status === 200) {
           const copia = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copia));
+          caches.open(CACHE).then((c) => c.put(req, copia)).catch(() => {});
         }
         return res;
       }).catch(() => guardado);
