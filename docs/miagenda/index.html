@@ -1,0 +1,425 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f2a44" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Mi Agenda</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2v4M16 2v4M3 9h18"/><rect x="3" y="4" width="18" height="18" rx="3"/>
+            <path d="M9 14l2 2 4-5"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-kicker">Tu día, en orden</p>
+          <h1>Mi Agenda</h1>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <button class="nav-btn active" data-view="inicio" onclick="showView('inicio')">
+          <span class="nav-icon">⌂</span><span>Inicio</span>
+        </button>
+        <button class="nav-btn" data-view="recordatorios" onclick="showView('recordatorios')">
+          <span class="nav-icon">☰</span><span>Recordatorios</span>
+        </button>
+        <button class="nav-btn" data-view="nuevo" onclick="showView('nuevo')">
+          <span class="nav-icon">＋</span><span>Nuevo</span>
+        </button>
+        <button class="nav-btn" data-view="ajustes" onclick="showView('ajustes')">
+          <span class="nav-icon">⚙</span><span>Ajustes</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <p class="sidebar-card-label">Comando de voz</p>
+        <p class="sidebar-card-text">Di <strong>"Hola agenda"</strong> o toca el micrófono para crear y consultar recordatorios.</p>
+        <button class="btn btn-secondary btn-full" id="btnVoiceGlobal" onclick="toggleVoiceListening()">
+          <span class="mic-dot" id="micDot"></span>
+          <span id="btnVoiceGlobalLabel">Activar voz</span>
+        </button>
+      </div>
+
+      <p class="sidebar-foot">Hecha para acompañarte, con calma.</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="greeting" id="greeting">Buen día</p>
+          <p class="topbar-date" id="topbarDate"></p>
+        </div>
+        <div class="topbar-actions">
+          <div class="voice-status" id="voiceStatus" aria-live="polite">
+            <span class="voice-status-dot"></span>
+            <span id="voiceStatusText">Voz lista</span>
+          </div>
+          <button class="icon-btn" onclick="showView('nuevo')" aria-label="Nuevo recordatorio" title="Nuevo recordatorio">＋</button>
+        </div>
+      </header>
+
+      <!-- INICIO -->
+      <section class="view active" id="view-inicio">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Tu espacio personal</p>
+            <h2 class="hero-title">Organiza tu día <span class="hero-accent">con tu voz.</span></h2>
+            <p class="hero-text">Crea recordatorios hablando o escribiendo. Mi Agenda te avisa a tiempo con un mensaje de voz y el tono que elijas.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="showView('nuevo')">Crear recordatorio</button>
+              <button class="btn btn-ghost" onclick="startDictationForNew()">Dictar por voz</button>
+            </div>
+          </div>
+          <div class="hero-clock-card">
+            <p class="clock-label">Hora actual</p>
+            <div class="clock-time" id="clockTime">--:--</div>
+            <p class="clock-date" id="clockDate">---</p>
+            <div class="clock-next" id="clockNext">
+              <span class="clock-next-label">Próximo aviso</span>
+              <span class="clock-next-value" id="nextReminderLabel">Sin recordatorios pendientes</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <p class="stat-num" id="statToday">0</p>
+            <p class="stat-label">Para hoy</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-num" id="statPending">0</p>
+            <p class="stat-label">Pendientes</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-num" id="statDone">0</p>
+            <p class="stat-label">Completados</p>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Agenda</p>
+            <h3 class="section-title">Próximos recordatorios</h3>
+          </div>
+          <button class="link-btn" onclick="showView('recordatorios')">Ver todos</button>
+        </div>
+        <div class="reminder-list" id="upcomingList">
+          <!-- render -->
+        </div>
+      </section>
+
+      <!-- RECORDATORIOS -->
+      <section class="view" id="view-recordatorios">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Tu lista</p>
+            <h3 class="section-title">Recordatorios</h3>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showView('nuevo')">+ Nuevo</button>
+        </div>
+
+        <div class="filters">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="searchInput" class="input search-input" placeholder="Buscar recordatorio..." oninput="renderReminders()" />
+          </div>
+          <div class="filter-chips">
+            <button class="chip active" data-filter="todos" onclick="setFilter('todos', this)">Todos</button>
+            <button class="chip" data-filter="pendientes" onclick="setFilter('pendientes', this)">Pendientes</button>
+            <button class="chip" data-filter="hoy" onclick="setFilter('hoy', this)">Hoy</button>
+            <button class="chip" data-filter="completados" onclick="setFilter('completados', this)">Completados</button>
+          </div>
+        </div>
+
+        <div class="reminder-list" id="allRemindersList">
+          <!-- render -->
+        </div>
+      </section>
+
+      <!-- NUEVO / EDITAR -->
+      <section class="view" id="view-nuevo">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" id="formEyebrow">Nuevo</p>
+            <h3 class="section-title" id="formTitle">Crear recordatorio</h3>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <form id="reminderForm" onsubmit="saveReminder(event)" autocomplete="off">
+            <input type="hidden" id="reminderId" />
+
+            <div class="field">
+              <label class="label" for="reminderTitle">Título del recordatorio</label>
+              <div class="input-with-mic">
+                <input type="text" id="reminderTitle" class="input" placeholder="Ej. Tomar medicamento" required maxlength="80" />
+                <button type="button" class="mic-btn" onclick="dictateTo('reminderTitle')" aria-label="Dictar título" title="Dictar por voz">🎤</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="reminderNote">Mensaje / nota (lo que se leerá en voz)</label>
+              <div class="input-with-mic">
+                <textarea id="reminderNote" class="input textarea" placeholder="Ej. Recuerda tomar tu medicamento con un vaso de agua" rows="3" maxlength="240"></textarea>
+                <button type="button" class="mic-btn mic-btn-ta" onclick="dictateTo('reminderNote')" aria-label="Dictar mensaje" title="Dictar por voz">🎤</button>
+              </div>
+              <p class="field-hint">Este mensaje se reproducirá con voz cuando llegue la hora.</p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="label" for="reminderDate">Fecha</label>
+                <input type="date" id="reminderDate" class="input" required />
+              </div>
+              <div class="field">
+                <label class="label" for="reminderTime">Hora</label>
+                <input type="time" id="reminderTime" class="input" required />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="label" for="reminderTone">Tono de aviso</label>
+                <div class="tone-row">
+                  <select id="reminderTone" class="input" onchange="onToneChange()">
+                    <option value="suave">Suave</option>
+                    <option value="campana">Campana</option>
+                    <option value="digital">Digital</option>
+                    <option value="melodia">Melodía</option>
+                    <option value="brillo">Brillo</option>
+                    <option value="archivo">Mi música / tono</option>
+                  </select>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="previewTone()">Probar</button>
+                </div>
+                <div class="custom-tone-row" id="customToneRow" style="display:none; margin-top:10px;">
+                  <input type="file" id="customToneFile" class="input" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" onchange="loadCustomToneFile(this)" />
+                  <p class="field-hint" id="customToneName">Puedes cargar un audio desde tu música o tonos.</p>
+                  <audio id="customToneAudio" preload="auto" style="display:none"></audio>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="reminderPriority">Prioridad</label>
+                <select id="reminderPriority" class="input">
+                  <option value="normal">Normal</option>
+                  <option value="alta">Alta</option>
+                  <option value="baja">Baja</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="toggle-row">
+                <input type="checkbox" id="reminderVoice" checked />
+                <span class="toggle-ui"></span>
+                <span class="toggle-label">Leer el mensaje con voz al avisar</span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" onclick="cancelEdit()">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="saveBtn">Guardar recordatorio</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="voice-hint-card">
+          <div class="voice-hint-icon">🎙</div>
+          <div>
+            <p class="voice-hint-title">Consejo de voz</p>
+            <p class="voice-hint-text">Puedes decir: <em>"Nuevo recordatorio"</em>, <em>"Abrir ajustes"</em>, <em>"Mostrar pendientes"</em> o usar el micrófono del campo para dictar.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AJUSTES -->
+      <section class="view" id="view-ajustes">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Personaliza</p>
+            <h3 class="section-title">Ajustes</h3>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Paleta de colores</h4>
+              <p>Elige un estilo moderno y elegante.</p>
+            </div>
+            <div class="palette-grid" id="paletteGrid">
+              <!-- render -->
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Colores personalizados</h4>
+              <p>Ajusta cada color a tu gusto.</p>
+            </div>
+            <div class="color-pickers">
+              <label class="color-picker-row">
+                <span>Color principal</span>
+                <input type="color" id="customPrimary" class="color-input" value="#2f6f6a" onchange="applyCustomColors()" />
+              </label>
+              <label class="color-picker-row">
+                <span>Fondo de la app</span>
+                <input type="color" id="customBg" class="color-input" value="#f6f4f0" onchange="applyCustomColors()" />
+              </label>
+              <label class="color-picker-row">
+                <span>Fondo de hoja / tarjeta</span>
+                <input type="color" id="customPaper" class="color-input" value="#fffdf9" onchange="applyCustomColors()" />
+              </label>
+              <label class="color-picker-row">
+                <span>Texto</span>
+                <input type="color" id="customText" class="color-input" value="#24303f" onchange="applyCustomColors()" />
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Fondo de hoja</h4>
+              <p>El estilo del papel donde ves tus recordatorios.</p>
+            </div>
+            <div class="option-row" id="paperOptions">
+              <button class="option-pill active" data-paper="liso" onclick="setPaper('liso', this)">Liso</button>
+              <button class="option-pill" data-paper="papel" onclick="setPaper('papel', this)">Papel</button>
+              <button class="option-pill" data-paper="cuadricula" onclick="setPaper('cuadricula', this)">Cuadrícula suave</button>
+              <button class="option-pill" data-paper="lineas" onclick="setPaper('lineas', this)">Líneas</button>
+              <button class="option-pill" data-paper="degradado" onclick="setPaper('degradado', this)">Degradado</button>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Tipo de letra</h4>
+              <p>Elige la tipografía que más te guste.</p>
+            </div>
+            <div class="font-options" id="fontOptions">
+              <label class="font-option">
+                <input type="radio" name="font" value="moderna" checked onchange="setFont('moderna')" />
+                <span class="font-sample" style="font-family:'DM Sans',sans-serif;"><strong>Moderna</strong><small>Clara y limpia</small></span>
+              </label>
+              <label class="font-option">
+                <input type="radio" name="font" value="elegante" onchange="setFont('elegante')" />
+                <span class="font-sample" style="font-family:'Playfair Display',serif;"><strong>Elegante</strong><small>Clásica y refinada</small></span>
+              </label>
+              <label class="font-option">
+                <input type="radio" name="font" value="redondeada" onchange="setFont('redondeada')" />
+                <span class="font-sample" style="font-family:'Nunito',sans-serif;"><strong>Redondeada</strong><small>Amable y suave</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Voz y avisos</h4>
+              <p>Configura cómo te habla Mi Agenda.</p>
+            </div>
+            <div class="setting-rows">
+              <label class="toggle-row">
+                <input type="checkbox" id="settingVoiceReplies" checked onchange="saveSettings()" />
+                <span class="toggle-ui"></span>
+                <span class="toggle-label">Respuestas por voz de la agenda</span>
+              </label>
+                            <label class="toggle-row">
+                <input type="checkbox" id="settingAutoListen" onchange="saveSettings()" />
+                <span class="toggle-ui"></span>
+                <span class="toggle-label">Mantener micrófono activo (cuando sea compatible)</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="settingAutoReadPending" checked onchange="saveSettings()" />
+                <span class="toggle-ui"></span>
+                <span class="toggle-label">Al abrir, mostrar y leer todos los pendientes en orden</span>
+              </label>
+              <div class="field" style="margin-top:14px;">
+                <label class="label" for="settingVoiceRate">Velocidad de la voz</label>
+                <input type="range" id="settingVoiceRate" min="0.7" max="1.3" step="0.05" value="0.95" oninput="saveSettings(); document.getElementById('rateValue').textContent=this.value" />
+                <p class="field-hint">Velocidad: <span id="rateValue">0.95</span></p>
+              </div>
+              <div class="tone-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-secondary" onclick="testVoice()">Probar voz</button>
+                <button type="button" class="btn btn-ghost" onclick="requestNotificationPermission()">Activar notificaciones</button>
+              </div>
+              <p class="field-hint" id="notifStatus" style="margin-top:10px;">Notificaciones: sin solicitar.</p>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Memoria y datos</h4>
+              <p>Mi Agenda guarda tus datos en este dispositivo.</p>
+            </div>
+            <div class="setting-rows">
+              <p class="memory-note" id="memoryNote">Guardado automático activo.</p>
+              <div class="tone-row">
+                <button type="button" class="btn btn-ghost" onclick="exportData()">Exportar copia</button>
+                <button type="button" class="btn btn-danger-soft" onclick="confirmReset()">Restablecer todo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom nav for mobile -->
+  <nav class="mobile-nav" aria-label="Navegación móvil">
+    <button class="mobile-nav-btn active" data-view="inicio" onclick="showView('inicio')"><span class="mn-icon">⌂</span><span>Inicio</span></button>
+    <button class="mobile-nav-btn" data-view="recordatorios" onclick="showView('recordatorios')"><span class="mn-icon">☰</span><span>Lista</span></button>
+    <button class="mobile-nav-btn mobile-nav-add" data-view="nuevo" onclick="showView('nuevo')" aria-label="Nuevo"><span>＋</span></button>
+    <button class="mobile-nav-btn" data-view="ajustes" onclick="showView('ajustes')"><span class="mn-icon">⚙</span><span>Ajustes</span></button>
+    <button class="mobile-nav-btn" onclick="toggleVoiceListening()" aria-label="Voz"><span class="mn-icon">🎤</span><span>Voz</span></button>
+  </nav>
+
+  <!-- Voice overlay -->
+  <div class="voice-overlay" id="voiceOverlay" aria-hidden="true">
+    <div class="voice-overlay-card">
+      <div class="voice-orb" id="voiceOrb">
+        <div class="voice-orb-inner">🎤</div>
+      </div>
+      <p class="voice-overlay-title" id="voiceOverlayTitle">Escuchando...</p>
+      <p class="voice-overlay-text" id="voiceOverlayText">Di tu recordatorio o un comando.</p>
+      <p class="voice-transcript" id="voiceTranscript">"..."</p>
+      <button class="btn btn-ghost" onclick="stopVoiceListening()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- Alarm modal -->
+  <div class="alarm-overlay" id="alarmOverlay" aria-hidden="true">
+    <div class="alarm-card">
+      <p class="eyebrow">Recordatorio</p>
+      <div class="alarm-icon">🔔</div>
+      <h3 class="alarm-title" id="alarmTitle">Recordatorio</h3>
+      <p class="alarm-note" id="alarmNote"></p>
+      <p class="alarm-time" id="alarmTime"></p>
+      <div class="alarm-actions">
+        <button class="btn btn-ghost" onclick="snoozeAlarm()">Posponer 5 min</button>
+        <button class="btn btn-primary" onclick="dismissAlarm()">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
