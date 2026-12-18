@@ -1,17 +1,23 @@
 ﻿# Mi Agenda (publicada en GitHub Pages)
 
-URL pÃºblica: https://deancavero23-ops.github.io/Lumen/miagenda/
+URL pública: https://deancavero23-ops.github.io/Lumen/miagenda/
 
+![QR de Mi Agenda](qr.png)
+
+- [Descargar PNG del QR](qr.png)
+- [Ver QR con instrucciones](qr.html)
 - `qr.png`: QR listo para escanear y abrir la app.
-- `qr.html`: pÃ¡gina imprimible con el QR y las instrucciones de instalaciÃ³n.
-- `index.html`, `app.js`, `styles.css`, `manifest.webmanifest`, `sw.js`, `icon.svg`: aplicaciÃ³n PWA.
-- `MiAgenda-portable.html`: versiÃ³n de un solo archivo para abrir sin servidor.
+- `qr.html`: página imprimible con el QR y las instrucciones de instalación.
+- `index.html`, `app.js`, `styles.css`, `manifest.webmanifest`, `sw.js`, `icon.svg`: aplicación PWA.
+- `MiAgenda-portable.html`: versión de un solo archivo para abrir sin servidor.
 
 ## Instalar en Android
-1. Escanea `qr.png` con la cÃ¡mara o Chrome.
-2. Pulsa **â‹® â†’ AÃ±adir a pantalla de inicio** / **Instalar app**.
+1. Escanea `qr.png` con la cámara o Chrome.
+2. Pulsa **⋮ → Añadir a pantalla de inicio** / **Instalar app**.
 3. Abre **Mi Agenda** desde la pantalla principal.
 
+En iPhone: **Compartir → Añadir a pantalla de inicio**.
+
 ## Novedades incluidas
-- Tono personalizado cargado desde mÃºsica/tonos del dispositivo.
+- Tono personalizado cargado desde música/tonos del dispositivo.
 - Al abrir, mensajes flotantes con todos los pendientes en orden y lectura por voz.
