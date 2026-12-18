@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Descargar Mi Agenda</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:#f6f4f0; color:#24303f; margin:0; padding:28px; text-align:center; }
+    .card { max-width:620px; margin:0 auto; background:#fffdf9; border-radius:20px; padding:28px; box-shadow:0 10px 30px rgba(0,0,0,.08); }
+    h1 { color:#2f6f6a; margin-top:0; }
+    a.btn { display:inline-block; margin-top:14px; padding:12px 20px; border-radius:10px; background:#2f6f6a; color:#fff; text-decoration:none; font-weight:700; }
+    p { line-height:1.6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Descargar Mi Agenda 📲</h1>
+    <p>Se está descargando el archivo <b>MiAgenda.html</b>. Si no empieza, pulsa el botón.</p>
+    <a id="downloadLink" class="btn" href="MiAgenda-portable.html" download="MiAgenda.html">⬇ Descargar MiAgenda.html</a>
+    <p>Después abre el archivo con el navegador del celular. Para tenerla como app, usa el <a href="qr.html">QR de instalación</a>.</p>
+  </div>
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var a = document.getElementById('downloadLink');
+        if (a) a.click();
+      }, 400);
+    });
+  </script>
+</body>
+</html>
