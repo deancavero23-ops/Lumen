@@ -974,6 +974,60 @@ body.paper-degradado {
   --paper-size: auto;
 }
 
+/* Cuaderno personalizable */
+.notebook-tools { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-bottom:20px; }
+.palette-grid-compact .palette-card { padding:10px; }
+.notebook-head { margin-top:6px; }
+.notebook {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:18px;
+  padding:10px 6px 20px;
+}
+.sheet {
+  position:relative;
+  background-color:var(--paper);
+  background-image:var(--paper-texture, none);
+  background-size:var(--paper-size, auto);
+  border:1px solid var(--line);
+  border-radius:6px 12px 12px 6px;
+  box-shadow:0 8px 20px rgba(0,0,0,.10), inset 8px 0 0 rgba(0,0,0,.03);
+  padding:18px 18px 16px 34px;
+  min-height:170px;
+  display:flex;
+  flex-direction:column;
+  transform:rotate(var(--tilt,0deg));
+}
+.sheet:nth-child(even) { --tilt:.5deg; }
+.sheet:nth-child(odd) { --tilt:-.5deg; }
+.sheet-holes {
+  position:absolute; left:9px; top:14px; bottom:14px;
+  display:flex; flex-direction:column; justify-content:space-around;
+}
+.sheet-holes i {
+  width:9px; height:9px; border-radius:50%;
+  background:var(--bg); box-shadow:inset 0 0 0 1px var(--line);
+}
+.sheet-top { display:flex; align-items:center; gap:8px; }
+.sheet-tag {
+  font-size:11px; font-weight:700; color:var(--primary-dark);
+  background:var(--primary-soft); padding:4px 9px; border-radius:999px; white-space:nowrap;
+}
+.sheet-line { flex:1; height:1px; background:var(--line); }
+.sheet-title { margin:12px 0 6px; font-family:var(--font-display); font-size:18px; line-height:1.25; color:var(--text); }
+.sheet-note { margin:0 0 10px; font-size:13px; line-height:1.5; color:var(--muted); }
+.sheet-actions { margin-top:auto; display:flex; gap:8px; flex-wrap:wrap; }
+.sheet.done { opacity:.7; }
+.sheet.done .sheet-title { text-decoration:line-through; }
+.notebook-empty {
+  grid-column:1/-1; text-align:center; padding:40px 20px;
+  color:var(--muted); border:1px dashed var(--line); border-radius:14px;
+}
+@media (max-width:640px) {
+  .notebook { grid-template-columns:1fr; }
+  .sheet { transform:none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
@@ -1006,6 +1060,9 @@ body.paper-degradado {
         </button>
         <button class="nav-btn" data-view="recordatorios" onclick="showView('recordatorios')">
           <span class="nav-icon">☰</span><span>Recordatorios</span>
+        </button>
+        <button class="nav-btn" data-view="cuaderno" onclick="showView('cuaderno')">
+          <span class="nav-icon">▤</span><span>Cuaderno</span>
         </button>
         <button class="nav-btn" data-view="nuevo" onclick="showView('nuevo')">
           <span class="nav-icon">＋</span><span>Nuevo</span>
@@ -1116,6 +1173,73 @@ body.paper-degradado {
         </div>
 
         <div class="reminder-list" id="allRemindersList">
+          <!-- render -->
+        </div>
+      </section>
+
+      <!-- CUADERNO -->
+      <section class="view" id="view-cuaderno">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Tu cuaderno</p>
+            <h3 class="section-title">Cuaderno personalizable</h3>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showView('inicio')">Abrir Mi Agenda →</button>
+        </div>
+
+        <div class="notebook-tools">
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Hojas del cuaderno</h4>
+              <p>Personaliza cómo se ve cada hoja.</p>
+            </div>
+            <div class="option-row" id="paperOptionsCuaderno">
+              <button class="option-pill active" data-paper="liso" onclick="setPaper('liso', this)">Liso</button>
+              <button class="option-pill" data-paper="papel" onclick="setPaper('papel', this)">Papel</button>
+              <button class="option-pill" data-paper="cuadricula" onclick="setPaper('cuadricula', this)">Cuadrícula suave</button>
+              <button class="option-pill" data-paper="lineas" onclick="setPaper('lineas', this)">Líneas</button>
+              <button class="option-pill" data-paper="degradado" onclick="setPaper('degradado', this)">Degradado</button>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Colores</h4>
+              <p>Elige una paleta para todo el cuaderno.</p>
+            </div>
+            <div class="palette-grid palette-grid-compact" id="cuadernoPaletteGrid"></div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Tipo de letra</h4>
+              <p>La letra de tus hojas.</p>
+            </div>
+            <div class="font-options" id="cuadernoFontOptions">
+              <label class="font-option">
+                <input type="radio" name="fontCuaderno" data-font-option value="moderna" checked onchange="setFont('moderna')" />
+                <span class="font-sample" style="font-family:'DM Sans',sans-serif;"><strong>Moderna</strong><small>Clara y limpia</small></span>
+              </label>
+              <label class="font-option">
+                <input type="radio" name="fontCuaderno" data-font-option value="elegante" onchange="setFont('elegante')" />
+                <span class="font-sample" style="font-family:'Playfair Display',serif;"><strong>Elegante</strong><small>Clásica y refinada</small></span>
+              </label>
+              <label class="font-option">
+                <input type="radio" name="fontCuaderno" data-font-option value="redondeada" onchange="setFont('redondeada')" />
+                <span class="font-sample" style="font-family:'Nunito',sans-serif;"><strong>Redondeada</strong><small>Amable y suave</small></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head notebook-head">
+          <div>
+            <p class="eyebrow">Hojas</p>
+            <h3 class="section-title">Tus recordatorios</h3>
+          </div>
+          <button class="link-btn" onclick="showView('nuevo')">+ Nueva hoja</button>
+        </div>
+        <div class="notebook" id="notebookSheets">
           <!-- render -->
         </div>
       </section>
@@ -1281,15 +1405,15 @@ body.paper-degradado {
             </div>
             <div class="font-options" id="fontOptions">
               <label class="font-option">
-                <input type="radio" name="font" value="moderna" checked onchange="setFont('moderna')" />
+                <input type="radio" name="font" data-font-option value="moderna" checked onchange="setFont('moderna')" />
                 <span class="font-sample" style="font-family:'DM Sans',sans-serif;"><strong>Moderna</strong><small>Clara y limpia</small></span>
               </label>
               <label class="font-option">
-                <input type="radio" name="font" value="elegante" onchange="setFont('elegante')" />
+                <input type="radio" name="font" data-font-option value="elegante" onchange="setFont('elegante')" />
                 <span class="font-sample" style="font-family:'Playfair Display',serif;"><strong>Elegante</strong><small>Clásica y refinada</small></span>
               </label>
               <label class="font-option">
-                <input type="radio" name="font" value="redondeada" onchange="setFont('redondeada')" />
+                <input type="radio" name="font" data-font-option value="redondeada" onchange="setFont('redondeada')" />
                 <span class="font-sample" style="font-family:'Nunito',sans-serif;"><strong>Redondeada</strong><small>Amable y suave</small></span>
               </label>
             </div>
@@ -1351,6 +1475,7 @@ body.paper-degradado {
   <nav class="mobile-nav" aria-label="Navegación móvil">
     <button class="mobile-nav-btn active" data-view="inicio" onclick="showView('inicio')"><span class="mn-icon">⌂</span><span>Inicio</span></button>
     <button class="mobile-nav-btn" data-view="recordatorios" onclick="showView('recordatorios')"><span class="mn-icon">☰</span><span>Lista</span></button>
+    <button class="mobile-nav-btn" data-view="cuaderno" onclick="showView('cuaderno')"><span class="mn-icon">▤</span><span>Cuaderno</span></button>
     <button class="mobile-nav-btn mobile-nav-add" data-view="nuevo" onclick="showView('nuevo')" aria-label="Nuevo"><span>＋</span></button>
     <button class="mobile-nav-btn" data-view="ajustes" onclick="showView('ajustes')"><span class="mn-icon">⚙</span><span>Ajustes</span></button>
     <button class="mobile-nav-btn" onclick="toggleVoiceListening()" aria-label="Voz"><span class="mn-icon">🎤</span><span>Voz</span></button>
@@ -1565,6 +1690,7 @@ body.paper-degradado {
     document.querySelectorAll('.mobile-nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     if (view !== 'nuevo' && !opts?.keepForm) resetForm();
     if (view === 'recordatorios') renderReminders();
+    if (view === 'cuaderno') renderCuaderno();
     if (view === 'inicio') renderHome();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1657,6 +1783,37 @@ body.paper-degradado {
       return;
     }
     list.innerHTML = items.map(reminderCard).join('');
+  }
+
+  function renderCuaderno() {
+    const host = document.getElementById('notebookSheets');
+    if (!host) return;
+    const items = state.reminders.slice().sort((a,b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return (`${a.date}T${a.time}`).localeCompare(`${b.date}T${b.time}`);
+    });
+    if (!items.length) {
+      host.innerHTML = '<div class="notebook-empty">Tu cuaderno está vacío. Crea una hoja nueva o usa el botón de voz.</div>';
+      return;
+    }
+    host.innerHTML = items.map(r => {
+      const label = r.done ? 'Hecho' : `${esc(relativeDay(r.date))} · ${esc(fmtTime(r.time))}`;
+      const note = r.note ? `<p class="sheet-note">${esc(r.note)}</p>` : '';
+      const doneBtn = r.done ? '' : `<button class="btn btn-primary btn-sm" onclick="toggleDone('${r.id}')">✓ Hecho</button>`;
+      return `<article class="sheet ${r.done ? 'done' : ''}">
+        <div class="sheet-holes"><i></i><i></i><i></i></div>
+        <div class="sheet-top">
+          <span class="sheet-tag">${label}</span>
+          <span class="sheet-line"></span>
+        </div>
+        <h4 class="sheet-title">${esc(r.title)}</h4>
+        ${note}
+        <div class="sheet-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editReminder('${r.id}')">Abrir hoja</button>
+          ${doneBtn}
+        </div>
+      </article>`;
+    }).join('');
   }
 
   function emptyState(title, text) {
@@ -1789,6 +1946,7 @@ body.paper-degradado {
     saveState();
     renderHome();
     renderReminders();
+    renderCuaderno();
     showToast(r.done ? 'Recordatorio completado.' : 'Recordatorio marcado como pendiente.', 'success');
   };
 
@@ -1800,6 +1958,7 @@ body.paper-degradado {
     saveState('Recordatorio eliminado.');
     renderHome();
     renderReminders();
+    renderCuaderno();
   };
   // -------------------- Ajustes --------------------
   function applySettings() {
@@ -1861,8 +2020,7 @@ body.paper-degradado {
   }
 
   function renderPalettes() {
-    const grid = document.getElementById('paletteGrid');
-    grid.innerHTML = PALETTES.map(p => {
+    const html = PALETTES.map(p => {
       const active = state.settings.palette === p.id ? 'active' : '';
       const sw = [p.colors.primary, p.colors.bg, p.colors.paper, p.colors.text]
         .map(c => `<span style="background:${c}"></span>`).join('');
@@ -1871,6 +2029,7 @@ body.paper-degradado {
         <div><span class="palette-name">${p.name}</span><span class="palette-desc">${p.desc}</span></div>
       </button>`;
     }).join('');
+    document.querySelectorAll('#paletteGrid, #cuadernoPaletteGrid').forEach(grid => { grid.innerHTML = html; });
   }
 
   window.selectPalette = function(id) {
@@ -1925,7 +2084,7 @@ body.paper-degradado {
   }
   window.setFont = setFont;
   function syncFontInputs() {
-    document.querySelectorAll('input[name="font"]').forEach(i => { i.checked = i.value === state.settings.font; });
+    document.querySelectorAll('input[data-font-option]').forEach(i => { i.checked = i.value === state.settings.font; });
   }
 
   window.saveSettings = function() {
@@ -2369,6 +2528,12 @@ body.paper-degradado {
     if (hasAny(lower, ['abrir ajustes', 'ir a ajustes', 'configuracion', 'configuración'])) {
       showView('ajustes'); respondVoice('Abriendo ajustes.'); return;
     }
+    if (hasAny(lower, ['abrir cuaderno', 'ir al cuaderno', 'mi cuaderno', 'cuaderno'])) {
+      showView('cuaderno'); respondVoice('Abriendo tu cuaderno.'); return;
+    }
+    if (hasAny(lower, ['abrir mi agenda', 'abrir agenda', 'usar agenda'])) {
+      showView('inicio'); respondVoice('Abriendo Mi Agenda.'); return;
+    }
     if (hasAny(lower, ['mostrar pendientes', 'ver pendientes', 'abrir pendientes', 'pendientes'])) {
       showView('recordatorios'); setFilter('pendientes', document.querySelector('.chip[data-filter="pendientes"]')); respondVoice('Mostrando tus recordatorios pendientes.'); return;
     }
@@ -2656,6 +2821,11 @@ body.paper-degradado {
 
     // show current view state
     showView('inicio');
+
+    const requestedView = new URLSearchParams(location.search).get('view');
+    if (requestedView && ['inicio', 'recordatorios', 'cuaderno', 'nuevo', 'ajustes'].includes(requestedView)) {
+      showView(requestedView);
+    }
 
     if (DEMO_MODE) {
       const badge = document.createElement('div');

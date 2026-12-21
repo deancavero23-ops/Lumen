@@ -175,6 +175,7 @@
     document.querySelectorAll('.mobile-nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     if (view !== 'nuevo' && !opts?.keepForm) resetForm();
     if (view === 'recordatorios') renderReminders();
+    if (view === 'cuaderno') renderCuaderno();
     if (view === 'inicio') renderHome();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -267,6 +268,37 @@
       return;
     }
     list.innerHTML = items.map(reminderCard).join('');
+  }
+
+  function renderCuaderno() {
+    const host = document.getElementById('notebookSheets');
+    if (!host) return;
+    const items = state.reminders.slice().sort((a,b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return (`${a.date}T${a.time}`).localeCompare(`${b.date}T${b.time}`);
+    });
+    if (!items.length) {
+      host.innerHTML = '<div class="notebook-empty">Tu cuaderno está vacío. Crea una hoja nueva o usa el botón de voz.</div>';
+      return;
+    }
+    host.innerHTML = items.map(r => {
+      const label = r.done ? 'Hecho' : `${esc(relativeDay(r.date))} · ${esc(fmtTime(r.time))}`;
+      const note = r.note ? `<p class="sheet-note">${esc(r.note)}</p>` : '';
+      const doneBtn = r.done ? '' : `<button class="btn btn-primary btn-sm" onclick="toggleDone('${r.id}')">✓ Hecho</button>`;
+      return `<article class="sheet ${r.done ? 'done' : ''}">
+        <div class="sheet-holes"><i></i><i></i><i></i></div>
+        <div class="sheet-top">
+          <span class="sheet-tag">${label}</span>
+          <span class="sheet-line"></span>
+        </div>
+        <h4 class="sheet-title">${esc(r.title)}</h4>
+        ${note}
+        <div class="sheet-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editReminder('${r.id}')">Abrir hoja</button>
+          ${doneBtn}
+        </div>
+      </article>`;
+    }).join('');
   }
 
   function emptyState(title, text) {
@@ -399,6 +431,7 @@
     saveState();
     renderHome();
     renderReminders();
+    renderCuaderno();
     showToast(r.done ? 'Recordatorio completado.' : 'Recordatorio marcado como pendiente.', 'success');
   };
 
@@ -410,6 +443,7 @@
     saveState('Recordatorio eliminado.');
     renderHome();
     renderReminders();
+    renderCuaderno();
   };
   // -------------------- Ajustes --------------------
   function applySettings() {
@@ -471,8 +505,7 @@
   }
 
   function renderPalettes() {
-    const grid = document.getElementById('paletteGrid');
-    grid.innerHTML = PALETTES.map(p => {
+    const html = PALETTES.map(p => {
       const active = state.settings.palette === p.id ? 'active' : '';
       const sw = [p.colors.primary, p.colors.bg, p.colors.paper, p.colors.text]
         .map(c => `<span style="background:${c}"></span>`).join('');
@@ -481,6 +514,7 @@
         <div><span class="palette-name">${p.name}</span><span class="palette-desc">${p.desc}</span></div>
       </button>`;
     }).join('');
+    document.querySelectorAll('#paletteGrid, #cuadernoPaletteGrid').forEach(grid => { grid.innerHTML = html; });
   }
 
   window.selectPalette = function(id) {
@@ -535,7 +569,7 @@
   }
   window.setFont = setFont;
   function syncFontInputs() {
-    document.querySelectorAll('input[name="font"]').forEach(i => { i.checked = i.value === state.settings.font; });
+    document.querySelectorAll('input[data-font-option]').forEach(i => { i.checked = i.value === state.settings.font; });
   }
 
   window.saveSettings = function() {
@@ -979,6 +1013,12 @@
     if (hasAny(lower, ['abrir ajustes', 'ir a ajustes', 'configuracion', 'configuración'])) {
       showView('ajustes'); respondVoice('Abriendo ajustes.'); return;
     }
+    if (hasAny(lower, ['abrir cuaderno', 'ir al cuaderno', 'mi cuaderno', 'cuaderno'])) {
+      showView('cuaderno'); respondVoice('Abriendo tu cuaderno.'); return;
+    }
+    if (hasAny(lower, ['abrir mi agenda', 'abrir agenda', 'usar agenda'])) {
+      showView('inicio'); respondVoice('Abriendo Mi Agenda.'); return;
+    }
     if (hasAny(lower, ['mostrar pendientes', 'ver pendientes', 'abrir pendientes', 'pendientes'])) {
       showView('recordatorios'); setFilter('pendientes', document.querySelector('.chip[data-filter="pendientes"]')); respondVoice('Mostrando tus recordatorios pendientes.'); return;
     }
@@ -1266,6 +1306,11 @@
 
     // show current view state
     showView('inicio');
+
+    const requestedView = new URLSearchParams(location.search).get('view');
+    if (requestedView && ['inicio', 'recordatorios', 'cuaderno', 'nuevo', 'ajustes'].includes(requestedView)) {
+      showView(requestedView);
+    }
 
     if (DEMO_MODE) {
       const badge = document.createElement('div');

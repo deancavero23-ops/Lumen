@@ -41,6 +41,9 @@
         <button class="nav-btn" data-view="recordatorios" onclick="showView('recordatorios')">
           <span class="nav-icon">☰</span><span>Recordatorios</span>
         </button>
+        <button class="nav-btn" data-view="cuaderno" onclick="showView('cuaderno')">
+          <span class="nav-icon">▤</span><span>Cuaderno</span>
+        </button>
         <button class="nav-btn" data-view="nuevo" onclick="showView('nuevo')">
           <span class="nav-icon">＋</span><span>Nuevo</span>
         </button>
@@ -150,6 +153,73 @@
         </div>
 
         <div class="reminder-list" id="allRemindersList">
+          <!-- render -->
+        </div>
+      </section>
+
+      <!-- CUADERNO -->
+      <section class="view" id="view-cuaderno">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Tu cuaderno</p>
+            <h3 class="section-title">Cuaderno personalizable</h3>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showView('inicio')">Abrir Mi Agenda →</button>
+        </div>
+
+        <div class="notebook-tools">
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Hojas del cuaderno</h4>
+              <p>Personaliza cómo se ve cada hoja.</p>
+            </div>
+            <div class="option-row" id="paperOptionsCuaderno">
+              <button class="option-pill active" data-paper="liso" onclick="setPaper('liso', this)">Liso</button>
+              <button class="option-pill" data-paper="papel" onclick="setPaper('papel', this)">Papel</button>
+              <button class="option-pill" data-paper="cuadricula" onclick="setPaper('cuadricula', this)">Cuadrícula suave</button>
+              <button class="option-pill" data-paper="lineas" onclick="setPaper('lineas', this)">Líneas</button>
+              <button class="option-pill" data-paper="degradado" onclick="setPaper('degradado', this)">Degradado</button>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Colores</h4>
+              <p>Elige una paleta para todo el cuaderno.</p>
+            </div>
+            <div class="palette-grid palette-grid-compact" id="cuadernoPaletteGrid"></div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Tipo de letra</h4>
+              <p>La letra de tus hojas.</p>
+            </div>
+            <div class="font-options" id="cuadernoFontOptions">
+              <label class="font-option">
+                <input type="radio" name="fontCuaderno" data-font-option value="moderna" checked onchange="setFont('moderna')" />
+                <span class="font-sample" style="font-family:'DM Sans',sans-serif;"><strong>Moderna</strong><small>Clara y limpia</small></span>
+              </label>
+              <label class="font-option">
+                <input type="radio" name="fontCuaderno" data-font-option value="elegante" onchange="setFont('elegante')" />
+                <span class="font-sample" style="font-family:'Playfair Display',serif;"><strong>Elegante</strong><small>Clásica y refinada</small></span>
+              </label>
+              <label class="font-option">
+                <input type="radio" name="fontCuaderno" data-font-option value="redondeada" onchange="setFont('redondeada')" />
+                <span class="font-sample" style="font-family:'Nunito',sans-serif;"><strong>Redondeada</strong><small>Amable y suave</small></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head notebook-head">
+          <div>
+            <p class="eyebrow">Hojas</p>
+            <h3 class="section-title">Tus recordatorios</h3>
+          </div>
+          <button class="link-btn" onclick="showView('nuevo')">+ Nueva hoja</button>
+        </div>
+        <div class="notebook" id="notebookSheets">
           <!-- render -->
         </div>
       </section>
@@ -315,15 +385,15 @@
             </div>
             <div class="font-options" id="fontOptions">
               <label class="font-option">
-                <input type="radio" name="font" value="moderna" checked onchange="setFont('moderna')" />
+                <input type="radio" name="font" data-font-option value="moderna" checked onchange="setFont('moderna')" />
                 <span class="font-sample" style="font-family:'DM Sans',sans-serif;"><strong>Moderna</strong><small>Clara y limpia</small></span>
               </label>
               <label class="font-option">
-                <input type="radio" name="font" value="elegante" onchange="setFont('elegante')" />
+                <input type="radio" name="font" data-font-option value="elegante" onchange="setFont('elegante')" />
                 <span class="font-sample" style="font-family:'Playfair Display',serif;"><strong>Elegante</strong><small>Clásica y refinada</small></span>
               </label>
               <label class="font-option">
-                <input type="radio" name="font" value="redondeada" onchange="setFont('redondeada')" />
+                <input type="radio" name="font" data-font-option value="redondeada" onchange="setFont('redondeada')" />
                 <span class="font-sample" style="font-family:'Nunito',sans-serif;"><strong>Redondeada</strong><small>Amable y suave</small></span>
               </label>
             </div>
@@ -385,6 +455,7 @@
   <nav class="mobile-nav" aria-label="Navegación móvil">
     <button class="mobile-nav-btn active" data-view="inicio" onclick="showView('inicio')"><span class="mn-icon">⌂</span><span>Inicio</span></button>
     <button class="mobile-nav-btn" data-view="recordatorios" onclick="showView('recordatorios')"><span class="mn-icon">☰</span><span>Lista</span></button>
+    <button class="mobile-nav-btn" data-view="cuaderno" onclick="showView('cuaderno')"><span class="mn-icon">▤</span><span>Cuaderno</span></button>
     <button class="mobile-nav-btn mobile-nav-add" data-view="nuevo" onclick="showView('nuevo')" aria-label="Nuevo"><span>＋</span></button>
     <button class="mobile-nav-btn" data-view="ajustes" onclick="showView('ajustes')"><span class="mn-icon">⚙</span><span>Ajustes</span></button>
     <button class="mobile-nav-btn" onclick="toggleVoiceListening()" aria-label="Voz"><span class="mn-icon">🎤</span><span>Voz</span></button>

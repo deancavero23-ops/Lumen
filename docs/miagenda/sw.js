@@ -1,5 +1,5 @@
 ﻿/* Mi Agenda service worker - cache simple para uso offline */
-const CACHE = 'miagenda-v5';
+const CACHE = 'miagenda-v6';
 const ASSETS = [
   './',
   './index.html',
