@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1f2a44" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
   <title>Mi Agenda</title>
   
   
@@ -823,7 +825,7 @@ input[type="range"] {
 }
 .voice-overlay-text { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .voice-transcript {
-  margin: 20px 0 22px;
+  margin: 20px 0 14px;
   padding: 16px;
   background: #f7f6f3;
   border-radius: 14px;
@@ -832,6 +834,18 @@ input[type="range"] {
   line-height: 1.7;
   min-height: 56px;
   border: 1px solid #ece9e4;
+}
+.voice-keyboard {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.voice-keyboard .input { flex: 1; min-width: 0; }
+.voice-keyboard-hint {
+  margin: -6px 0 14px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 /* Alarm */
@@ -1490,6 +1504,11 @@ body.paper-degradado {
       <p class="voice-overlay-title" id="voiceOverlayTitle">Escuchando...</p>
       <p class="voice-overlay-text" id="voiceOverlayText">Di tu recordatorio o un comando.</p>
       <p class="voice-transcript" id="voiceTranscript">"..."</p>
+      <p class="voice-keyboard-hint">¿Sin reconocimiento de voz? Usa el micrófono del teclado o escribe el comando.</p>
+      <div class="voice-keyboard" id="voiceKeyboard">
+        <input type="text" id="voiceTextInput" class="input" placeholder="Escribe o dicta con el micrófono del teclado" onkeydown="if(event.key==='Enter'){event.preventDefault();submitVoiceText()}" />
+        <button class="btn btn-primary btn-sm" onclick="submitVoiceText()">Enviar</button>
+      </div>
       <button class="btn btn-ghost" onclick="stopVoiceListening()">Cerrar</button>
     </div>
   </div>
@@ -2438,10 +2457,30 @@ body.paper-degradado {
   }
   window.toggleVoiceListening = toggleVoiceListening;
 
+  function openVoiceKeyboardFallback() {
+    const overlay = document.getElementById('voiceOverlay');
+    document.getElementById('voiceOverlayTitle').textContent = 'Escribe o dicta';
+    document.getElementById('voiceOverlayText').textContent = 'Tu navegador no tiene reconocimiento de voz. Usa el micrófono del teclado del celular o escribe el comando.';
+    document.getElementById('voiceTranscript').textContent = 'Ejemplo: nuevo recordatorio llamar a mamá mañana a las 8';
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    setTimeout(() => { const el = document.getElementById('voiceTextInput'); if (el) el.focus(); }, 120);
+  }
+
+  window.submitVoiceText = function() {
+    const el = document.getElementById('voiceTextInput');
+    const value = (el ? el.value : '').trim();
+    if (!value) { showToast('Escribe o dicta un comando primero.', 'warn'); return; }
+    el.value = '';
+    document.getElementById('voiceTranscript').textContent = `"${value}"`;
+    handleVoiceResult(value);
+    stopVoiceListening();
+  };
+
   function startVoiceListening(auto) {
     const SR = getSpeechRecognition();
     if (!SR) {
-      showToast('Este navegador no soporta reconocimiento de voz. Prueba con Chrome en Android.', 'warn');
+      openVoiceKeyboardFallback();
       return;
     }
     const rec = ensureRecognition();
@@ -2482,7 +2521,12 @@ body.paper-degradado {
   function dictateTo(fieldId) {
     const SR = getSpeechRecognition();
     if (!SR) {
-      showToast('El dictado por voz no está disponible en este navegador.', 'warn');
+      const field = document.getElementById(fieldId);
+      if (field) {
+        field.focus();
+        try { field.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      }
+      showToast('Usa el micrófono del teclado para dictar en este campo.', 'warn');
       return;
     }
     dictationTarget = fieldId;

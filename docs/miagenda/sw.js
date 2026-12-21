@@ -1,12 +1,16 @@
 ﻿/* Mi Agenda service worker - cache simple para uso offline */
-const CACHE = 'miagenda-v6';
+const CACHE = 'miagenda-v7';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
+  './instalar.html'
 ];
 
 self.addEventListener('install', (event) => {

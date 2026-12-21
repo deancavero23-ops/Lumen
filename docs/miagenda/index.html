@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1f2a44" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
   <title>Mi Agenda</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -470,6 +472,11 @@
       <p class="voice-overlay-title" id="voiceOverlayTitle">Escuchando...</p>
       <p class="voice-overlay-text" id="voiceOverlayText">Di tu recordatorio o un comando.</p>
       <p class="voice-transcript" id="voiceTranscript">"..."</p>
+      <p class="voice-keyboard-hint">¿Sin reconocimiento de voz? Usa el micrófono del teclado o escribe el comando.</p>
+      <div class="voice-keyboard" id="voiceKeyboard">
+        <input type="text" id="voiceTextInput" class="input" placeholder="Escribe o dicta con el micrófono del teclado" onkeydown="if(event.key==='Enter'){event.preventDefault();submitVoiceText()}" />
+        <button class="btn btn-primary btn-sm" onclick="submitVoiceText()">Enviar</button>
+      </div>
       <button class="btn btn-ghost" onclick="stopVoiceListening()">Cerrar</button>
     </div>
   </div>

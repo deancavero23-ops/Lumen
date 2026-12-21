@@ -15,6 +15,7 @@ URL pública: https://deancavero23-ops.github.io/miagenda/
 
 - [Descargar PNG de este QR](qr.png)
 - [Ver ambos QR con instrucciones](qr.html)
+- [📲 Cómo instalarlo en Android o iPhone](instalar.html)
 - [🧪 Demo interactiva con datos de ejemplo](demo.html)
 
 ## Archivos

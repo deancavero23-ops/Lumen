@@ -923,10 +923,30 @@
   }
   window.toggleVoiceListening = toggleVoiceListening;
 
+  function openVoiceKeyboardFallback() {
+    const overlay = document.getElementById('voiceOverlay');
+    document.getElementById('voiceOverlayTitle').textContent = 'Escribe o dicta';
+    document.getElementById('voiceOverlayText').textContent = 'Tu navegador no tiene reconocimiento de voz. Usa el micrófono del teclado del celular o escribe el comando.';
+    document.getElementById('voiceTranscript').textContent = 'Ejemplo: nuevo recordatorio llamar a mamá mañana a las 8';
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    setTimeout(() => { const el = document.getElementById('voiceTextInput'); if (el) el.focus(); }, 120);
+  }
+
+  window.submitVoiceText = function() {
+    const el = document.getElementById('voiceTextInput');
+    const value = (el ? el.value : '').trim();
+    if (!value) { showToast('Escribe o dicta un comando primero.', 'warn'); return; }
+    el.value = '';
+    document.getElementById('voiceTranscript').textContent = `"${value}"`;
+    handleVoiceResult(value);
+    stopVoiceListening();
+  };
+
   function startVoiceListening(auto) {
     const SR = getSpeechRecognition();
     if (!SR) {
-      showToast('Este navegador no soporta reconocimiento de voz. Prueba con Chrome en Android.', 'warn');
+      openVoiceKeyboardFallback();
       return;
     }
     const rec = ensureRecognition();
@@ -967,7 +987,12 @@
   function dictateTo(fieldId) {
     const SR = getSpeechRecognition();
     if (!SR) {
-      showToast('El dictado por voz no está disponible en este navegador.', 'warn');
+      const field = document.getElementById(fieldId);
+      if (field) {
+        field.focus();
+        try { field.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      }
+      showToast('Usa el micrófono del teclado para dictar en este campo.', 'warn');
       return;
     }
     dictationTarget = fieldId;

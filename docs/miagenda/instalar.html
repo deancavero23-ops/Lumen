@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instalar Mi Agenda</title>
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:#f6f4f0; color:#24303f; margin:0; padding:24px; }
+    .wrap { max-width:760px; margin:0 auto; }
+    .card { background:#fffdf9; border-radius:22px; padding:28px; box-shadow:0 10px 30px rgba(0,0,0,.08); text-align:center; }
+    img.logo { width:96px; height:96px; border-radius:22px; box-shadow:0 8px 20px rgba(0,0,0,.15); }
+    h1 { color:#2f6f6a; margin:14px 0 6px; font-size:26px; }
+    .lead { color:#5c6b76; line-height:1.6; margin:0 0 20px; }
+    .steps { text-align:left; background:#f3f7f5; border-radius:16px; padding:18px 22px; margin:16px 0; }
+    .steps h2 { color:#2f6f6a; font-size:18px; margin:0 0 10px; }
+    .steps ol { margin:0; padding-left:22px; line-height:1.9; }
+    a.btn { display:inline-block; margin:12px 6px 0 0; padding:14px 20px; border-radius:12px; background:#2f6f6a; color:#fff; text-decoration:none; font-weight:700; }
+    a.btn.ghost { background:#eef2f0; color:#2f6f6a; }
+    img.qr { width:180px; height:180px; margin-top:14px; border-radius:12px; }
+    .note { background:#fff6e8; border-left:4px solid #c98b3a; padding:12px 14px; border-radius:10px; font-size:14px; text-align:left; line-height:1.6; margin-top:18px; }
+    code { background:#eef2f0; padding:2px 6px; border-radius:6px; word-break:break-all; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <img class="logo" src="icon-192.png" alt="Logo de Mi Agenda" />
+      <h1>Instala Mi Agenda</h1>
+      <p class="lead">No hay archivo APK. Mi Agenda es una app web que se instala desde el navegador: al instalarla aparece el botón con este logo en tu pantalla de inicio.</p>
+
+      <a class="btn" href="./">▶ Abrir Mi Agenda</a>
+      <a class="btn ghost" href="demo.html">🧪 Ver demo</a>
+
+      <img class="qr" src="qr.png" alt="QR para abrir Mi Agenda" />
+      <p><code>https://deancavero23-ops.github.io/miagenda/</code></p>
+
+      <div class="steps" id="androidSteps">
+        <h2>🤖 Android (Chrome)</h2>
+        <ol>
+          <li>Abre el enlace con <b>Chrome</b>.</li>
+          <li>Toca el menú <b>⋮</b> (arriba a la derecha).</li>
+          <li>Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar app</b>.</li>
+          <li>Confirma con <b>Añadir</b> / <b>Instalar</b>.</li>
+          <li>Ya verás el botón con el logo. Ábrelo como una app normal.</li>
+        </ol>
+      </div>
+
+      <div class="steps" id="iosSteps">
+        <h2>🍎 iPhone (Safari)</h2>
+        <ol>
+          <li>Abre el enlace con <b>Safari</b> (Chrome de iPhone también usa Safari por dentro).</li>
+          <li>Toca el botón de <b>Compartir</b> (cuadrado con flecha hacia arriba).</li>
+          <li>Desliza y elige <b>Añadir a pantalla de inicio</b>.</li>
+          <li>Toca <b>Añadir</b>.</li>
+          <li>Ya verás el botón con el logo en tu pantalla de inicio.</li>
+        </ol>
+      </div>
+
+      <div class="note">
+        <b>Voz:</b> en Android con Chrome funciona el micrófono de comandos. En iPhone, usa el micrófono del teclado: toca <b>Activar voz</b>, escribe o dicta el comando y pulsa <b>Enviar</b>.
+        <br /><br />
+        <b>Sin internet:</b> después de instalarla, la app abre igual. Los datos se guardan en tu celular.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var ios = /iPad|iPhone|iPod/.test(ua);
+      var a = document.getElementById('androidSteps');
+      var i = document.getElementById('iosSteps');
+      if (ios) { a.style.display = 'none'; i.style.order = '-1'; }
+      else { i.style.display = 'none'; }
+    })();
+  </script>
+</body>
+</html>
