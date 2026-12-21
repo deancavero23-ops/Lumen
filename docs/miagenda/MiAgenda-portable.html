@@ -1393,7 +1393,8 @@ body.paper-degradado {
   'use strict';
 
   // -------------------- Estado y utilidades --------------------
-  const STORAGE_KEY = 'miagenda_v1';
+  const DEMO_MODE = new URLSearchParams(location.search).has('demo');
+  const STORAGE_KEY = DEMO_MODE ? 'miagenda_demo_v1' : 'miagenda_v1';
   const DEFAULT_SETTINGS = {
     palette: 'oceano',
     customColors: { primary: '#2f6f6a', bg: '#f6f4f0', paper: '#fffdf9', text: '#24303f' },
@@ -1449,6 +1450,9 @@ body.paper-degradado {
   };
 
   state = loadState();
+  if (DEMO_MODE) {
+    state = { reminders: seedDemo(), settings: { ...DEFAULT_SETTINGS, voiceReplies: true, autoReadPendingOnOpen: true } };
+  }
 
   function uid() {
     return 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
@@ -2652,6 +2656,14 @@ body.paper-degradado {
 
     // show current view state
     showView('inicio');
+
+    if (DEMO_MODE) {
+      const badge = document.createElement('div');
+      badge.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9998;background:#2f6f6a;color:#fff;padding:8px 14px;border-radius:999px;font:700 12px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);';
+      badge.textContent = 'DEMO · datos de ejemplo';
+      document.body.appendChild(badge);
+      showToast('Modo demo: datos de ejemplo. Tus recordatorios reales no se mezclan.', 'success');
+    }
 
     // restore auto-listen preference? (do not auto-start without gesture on mobile, just reflect UI)
     updateVoiceUI(false);

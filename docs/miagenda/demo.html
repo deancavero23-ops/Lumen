@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo de Mi Agenda</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:#f6f4f0; color:#24303f; margin:0; padding:28px; }
+    .wrap { max-width:820px; margin:0 auto; }
+    .card { background:#fffdf9; border-radius:20px; padding:28px; box-shadow:0 10px 30px rgba(0,0,0,.08); }
+    h1 { color:#2f6f6a; margin:0 0 6px; }
+    h2 { color:#2f6f6a; font-size:18px; margin:22px 0 8px; }
+    p { line-height:1.65; }
+    ul { line-height:1.9; padding-left:22px; }
+    a.btn { display:inline-block; margin:10px 8px 0 0; padding:12px 18px; border-radius:10px; background:#2f6f6a; color:#fff; text-decoration:none; font-weight:700; }
+    a.btn.ghost { background:#eef2f0; color:#2f6f6a; }
+    code { background:#eef2f0; padding:2px 6px; border-radius:6px; word-break:break-all; }
+    .note { background:#fff6e8; border-left:4px solid #c98b3a; padding:12px 14px; border-radius:10px; font-size:14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Demo de Mi Agenda 🎤</h1>
+      <p>Prueba todas las modificaciones con <b>datos de ejemplo</b>. La demo usa un almacenamiento separado: no mezcla tus recordatorios reales y se reinicia al abrirla.</p>
+
+      <a class="btn" href="index.html?demo=1">▶ Abrir demo interactiva</a>
+      <a class="btn ghost" href="index.html">Abrir mi agenda real</a>
+      <a class="btn ghost" href="qr.html">Ver QRs</a>
+
+      <h2>Qué incluye la demo</h2>
+      <ul>
+        <li><b>Mensajes flotantes</b> con todos los pendientes en orden al abrir.</li>
+        <li><b>Lectura automática por voz</b> de cada pendiente, uno por uno.</li>
+        <li><b>Tono propio</b>: cargar música o un tono desde tu dispositivo y probarlo.</li>
+        <li><b>Comandos de voz</b>: «nuevo recordatorio», «mostrar pendientes», «abrir ajustes», «abrir inicio».</li>
+        <li><b>Dictado</b> en los campos de título y nota.</li>
+        <li><b>PWA instalable</b> desde cualquier dispositivo con la URL pública.</li>
+      </ul>
+
+      <h2>Prueba rápida</h2>
+      <ol>
+        <li>Pulsa <b>Abrir demo interactiva</b>.</li>
+        <li>Verás tres avisos flotantes y la voz los leerá en orden.</li>
+        <li>Pulsa <b>Activar voz</b> y di: <i>«Nuevo recordatorio llamar a mamá mañana a las 8»</i>.</li>
+        <li>En <b>Nuevo → Tono de aviso</b>, elige <b>Mi música / tono</b> y carga un audio.</li>
+        <li>En <b>Ajustes</b>, activa o desactiva <b>Al abrir, mostrar y leer todos los pendientes en orden</b>.</li>
+      </ol>
+
+      <p class="note">El navegador puede pedir permiso de micrófono y permitir voz solo después del primer toque. En Android usa Chrome; en iPhone Safari el reconocimiento de voz puede limitarse.</p>
+
+      <p>URL de la demo: <code>https://deancavero23-ops.github.io/miagenda/demo.html</code></p>
+    </div>
+  </div>
+</body>
+</html>

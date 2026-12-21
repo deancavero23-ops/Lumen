@@ -15,6 +15,7 @@ URL pública: https://deancavero23-ops.github.io/miagenda/
 
 - [Descargar PNG de este QR](qr.png)
 - [Ver ambos QR con instrucciones](qr.html)
+- [🧪 Demo interactiva con datos de ejemplo](demo.html)
 
 ## Archivos
 - `index.html`, `app.js`, `styles.css`, `manifest.webmanifest`, `sw.js`, `icon.svg`: aplicación PWA.

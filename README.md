@@ -35,6 +35,7 @@ Agenda personal de recordatorios con voz, tonos propios y avisos flotantes. **No
 
 - [Abrir Mi Agenda](https://deancavero23-ops.github.io/miagenda/)
 - [Ver ambos QR con instrucciones](https://deancavero23-ops.github.io/miagenda/qr.html)
+- [🧪 Demo interactiva con datos de ejemplo](https://deancavero23-ops.github.io/miagenda/demo.html)
 - [Descargar PNG del QR de instalación](https://raw.githubusercontent.com/deancavero23-ops/Lumen/main/docs/img/qr-mi-agenda.png)
 
 En Android: abre el QR con Chrome → **⋮ → Añadir a pantalla de inicio / Instalar app**. En iPhone: **Compartir → Añadir a pantalla de inicio**.
