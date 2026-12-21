@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.svg" alt="Lumen — Deja tu PC como nuevo" width="180"></p>
+﻿<p align="center"><img src="docs/logo.svg" alt="Lumen — Deja tu PC como nuevo" width="180"></p>
 
 # Lumen
 
@@ -28,13 +28,13 @@ Agenda personal de recordatorios con voz, tonos propios y avisos flotantes. **No
 ![QR de descarga de Mi Agenda](docs/img/qr-mi-agenda-descarga.png)
 
 - [Descargar PNG del QR de descarga](https://raw.githubusercontent.com/deancavero23-ops/Lumen/main/docs/img/qr-mi-agenda-descarga.png)
-- [Descargar MiAgenda.html](https://deancavero23-ops.github.io/Lumen/miagenda/descargar.html)
+- [Descargar MiAgenda.html](https://deancavero23-ops.github.io/miagenda/descargar.html)
 
 ### QR para instalar como app (PWA)
 ![QR de instalación de Mi Agenda](docs/img/qr-mi-agenda.png)
 
-- [Abrir Mi Agenda](https://deancavero23-ops.github.io/Lumen/miagenda/)
-- [Ver ambos QR con instrucciones](https://deancavero23-ops.github.io/Lumen/miagenda/qr.html)
+- [Abrir Mi Agenda](https://deancavero23-ops.github.io/miagenda/)
+- [Ver ambos QR con instrucciones](https://deancavero23-ops.github.io/miagenda/qr.html)
 - [Descargar PNG del QR de instalación](https://raw.githubusercontent.com/deancavero23-ops/Lumen/main/docs/img/qr-mi-agenda.png)
 
 En Android: abre el QR con Chrome → **⋮ → Añadir a pantalla de inicio / Instalar app**. En iPhone: **Compartir → Añadir a pantalla de inicio**.

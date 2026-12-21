@@ -1,6 +1,6 @@
 ﻿# Mi Agenda (publicada en GitHub Pages)
 
-URL pública: https://deancavero23-ops.github.io/Lumen/miagenda/
+URL pública: https://deancavero23-ops.github.io/miagenda/
 
 ## QRs disponibles
 
