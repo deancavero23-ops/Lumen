@@ -219,11 +219,17 @@
             <p class="eyebrow">Hojas</p>
             <h3 class="section-title">Tus recordatorios</h3>
           </div>
-          <button class="link-btn" onclick="showView('nuevo')">+ Nueva hoja</button>
+          <div class="notebook-pager">
+            <button class="icon-btn" onclick="prevNotebookPage()" aria-label="Hoja anterior" title="Hoja anterior">‹</button>
+            <span id="notebookPage">1 / 1</span>
+            <button class="icon-btn" onclick="nextNotebookPage()" aria-label="Hoja siguiente" title="Hoja siguiente">›</button>
+          </div>
         </div>
         <div class="notebook" id="notebookSheets">
           <!-- render -->
         </div>
+        <p class="field-hint notebook-hint">Desliza para pasar de hoja. Toca 🖼️ en una hoja para ponerle una imagen.</p>
+        <input type="file" id="sheetImageFile" accept="image/*" style="display:none" onchange="applySheetImage(this)" />
       </section>
 
       <!-- NUEVO / EDITAR -->
@@ -298,6 +304,17 @@
             </div>
 
             <div class="field">
+              <label class="label" for="reminderImageFile">Imagen de la hoja (opcional)</label>
+              <input type="file" id="reminderImageFile" class="input" accept="image/*" onchange="loadReminderImage(this)" />
+              <input type="hidden" id="reminderImage" />
+              <img id="reminderImagePreview" class="sheet-image-preview" alt="Vista previa de la hoja" style="display:none" />
+              <div class="tone-row" style="margin-top:8px;">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="clearReminderImage()">Quitar imagen</button>
+              </div>
+              <p class="field-hint">Puedes poner una foto o imagen para personalizar esta hoja del cuaderno.</p>
+            </div>
+
+            <div class="field">
               <label class="toggle-row">
                 <input type="checkbox" id="reminderVoice" checked />
                 <span class="toggle-ui"></span>
@@ -339,6 +356,54 @@
             <div class="palette-grid" id="paletteGrid">
               <!-- render -->
             </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Tema por fecha 🎄</h4>
+              <p>Elige una fecha para ver su tema o actívalo automáticamente.</p>
+            </div>
+            <label class="toggle-row">
+              <input type="checkbox" id="settingAutoSeason" onchange="saveSettings()" />
+              <span class="toggle-ui"></span>
+              <span class="toggle-label">Tema automático según la fecha actual</span>
+            </label>
+            <div class="field-row" style="margin-top:10px;">
+              <div class="field">
+                <label class="label" for="settingSeasonMonth">Vista previa de mes</label>
+                <select id="settingSeasonMonth" class="input">
+                  <option value="1">Enero · Invierno ❄️</option>
+                  <option value="2">Febrero · Invierno ❄️</option>
+                  <option value="3">Marzo · Primavera 🌸</option>
+                  <option value="4">Abril · Primavera 🌸</option>
+                  <option value="5">Mayo · Primavera 🌸</option>
+                  <option value="6">Junio · Verano ☀️</option>
+                  <option value="7">Julio · Verano ☀️</option>
+                  <option value="8">Agosto · Verano ☀️</option>
+                  <option value="9">Septiembre · Otoño 🍂</option>
+                  <option value="10">Octubre · Otoño 🍂</option>
+                  <option value="11">Noviembre · Otoño 🍂</option>
+                  <option value="12">Diciembre · Navidad 🎄</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="label">&nbsp;</label>
+                <button type="button" class="btn btn-ghost" onclick="previewSeason()">Aplicar tema</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card-head">
+              <h4>Imagen del cuaderno 🖼️</h4>
+              <p>Se usa en las hojas que no tienen imagen propia.</p>
+            </div>
+            <input type="file" id="notebookImageFile" class="input" accept="image/*" onchange="loadNotebookImage(this)" />
+            <img id="notebookImagePreview" class="sheet-image-preview" alt="Imagen del cuaderno" style="display:none" />
+            <div class="tone-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="clearNotebookImage()">Quitar imagen</button>
+            </div>
+            <p class="field-hint">Cada hoja puede tener su propia imagen con el botón 🖼️ de la vista Cuaderno.</p>
           </div>
 
           <div class="setting-card">

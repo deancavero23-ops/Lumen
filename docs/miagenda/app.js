@@ -15,7 +15,10 @@
     voiceRate: 0.95,
     customToneName: '',
     customToneData: '',
-    autoReadPendingOnOpen: true
+    autoReadPendingOnOpen: true,
+    autoSeasonTheme: false,
+    seasonPreview: '',
+    notebookImage: ''
   };
 
   const PALETTES = [
@@ -24,7 +27,19 @@
     { id: 'oliva', name: 'Oliva', desc: 'Natural y suave', colors: { primary: '#6a7a52', bg: '#f6f6f1', paper: '#fcfcf8', text: '#2f352b' } },
     { id: 'lavanda', name: 'Lavanda', desc: 'Delicado y moderno', colors: { primary: '#6f6a93', bg: '#f6f5f8', paper: '#fdfcff', text: '#2f2d3a' } },
     { id: 'arena', name: 'Arena', desc: 'Limpio y luminoso', colors: { primary: '#a07a58', bg: '#f8f5f1', paper: '#fffdf9', text: '#3a332d' } },
-    { id: 'noche', name: 'Noche suave', desc: 'Sobrio y profundo', colors: { primary: '#5b7fa6', bg: '#f2f4f7', paper: '#fbfcfe', text: '#233041' } }
+    { id: 'noche', name: 'Noche suave', desc: 'Sobrio y profundo', colors: { primary: '#5b7fa6', bg: '#f2f4f7', paper: '#fbfcfe', text: '#233041' } },
+    { id: 'navidad', name: '🎄 Navidad', desc: 'Rojo, verde y nieve', colors: { primary: '#a83232', bg: '#f5f1ea', paper: '#fffaf4', text: '#2d2a25' } },
+    { id: 'primavera', name: '🌸 Primavera', desc: 'Verde fresco y claro', colors: { primary: '#5f9368', bg: '#f2f7f0', paper: '#fdfff9', text: '#28352a' } },
+    { id: 'verano', name: '☀️ Verano', desc: 'Cálido y luminoso', colors: { primary: '#c98224', bg: '#fff8eb', paper: '#fffdf5', text: '#3a3022' } },
+    { id: 'otono', name: '🍂 Otoño', desc: 'Terracota y hojas', colors: { primary: '#9d5733', bg: '#f8f2e9', paper: '#fffaf2', text: '#33291f' } }
+  ];
+
+  const SEASONS = [
+    { id: 'invierno', name: 'Invierno', months: [1, 2], palette: 'noche', icon: '❄️' },
+    { id: 'primavera', name: 'Primavera', months: [3, 4, 5], palette: 'primavera', icon: '🌸' },
+    { id: 'verano', name: 'Verano', months: [6, 7, 8], palette: 'verano', icon: '☀️' },
+    { id: 'otono', name: 'Otoño', months: [9, 10, 11], palette: 'otono', icon: '🍂' },
+    { id: 'navidad', name: 'Navidad', months: [12], palette: 'navidad', icon: '🎄' }
   ];
 
   let state = null;
@@ -41,6 +56,8 @@
   let customAudio = null;
   let pendingAnnounceTimer = null;
   let pendingAnnounceDone = false;
+  let sheetImageTargetId = null;
+  let notebookPage = 0;
 
   // Memoria segura: en algunos móviles localStorage falla al abrir archivos file://
   const memoryStore = {};
@@ -277,16 +294,21 @@
       if (a.done !== b.done) return a.done ? 1 : -1;
       return (`${a.date}T${a.time}`).localeCompare(`${b.date}T${b.time}`);
     });
+    const indicator = document.getElementById('notebookPage');
     if (!items.length) {
       host.innerHTML = '<div class="notebook-empty">Tu cuaderno está vacío. Crea una hoja nueva o usa el botón de voz.</div>';
+      if (indicator) indicator.textContent = '0 / 0';
       return;
     }
     host.innerHTML = items.map(r => {
       const label = r.done ? 'Hecho' : `${esc(relativeDay(r.date))} · ${esc(fmtTime(r.time))}`;
       const note = r.note ? `<p class="sheet-note">${esc(r.note)}</p>` : '';
       const doneBtn = r.done ? '' : `<button class="btn btn-primary btn-sm" onclick="toggleDone('${r.id}')">✓ Hecho</button>`;
-      return `<article class="sheet ${r.done ? 'done' : ''}">
+      const image = r.image || state.settings.notebookImage || '';
+      const imageStyle = image ? ` style="background-image:linear-gradient(rgba(255,253,249,.74),rgba(255,253,249,.88)),url('${image}')"` : '';
+      return `<article class="sheet ${r.done ? 'done' : ''}"${imageStyle}>
         <div class="sheet-holes"><i></i><i></i><i></i></div>
+        <button class="sheet-img-btn" onclick="pickSheetImage('${r.id}')" title="Poner imagen a esta hoja" aria-label="Cambiar imagen de la hoja">🖼️</button>
         <div class="sheet-top">
           <span class="sheet-tag">${label}</span>
           <span class="sheet-line"></span>
@@ -299,7 +321,31 @@
         </div>
       </article>`;
     }).join('');
+
+    notebookPage = Math.max(0, Math.min(notebookPage, items.length - 1));
+    if (indicator) indicator.textContent = `${notebookPage + 1} / ${items.length}`;
+    if (!host.dataset.scrollBound) {
+      host.dataset.scrollBound = '1';
+      host.addEventListener('scroll', () => {
+        const total = host.querySelectorAll('.sheet').length || 1;
+        const w = host.clientWidth || 1;
+        const page = Math.max(0, Math.min(total - 1, Math.round(host.scrollLeft / w)));
+        notebookPage = page;
+        const ind = document.getElementById('notebookPage');
+        if (ind) ind.textContent = `${page + 1} / ${total}`;
+      }, { passive: true });
+    }
   }
+
+  function moveNotebookPage(direction) {
+    const host = document.getElementById('notebookSheets');
+    if (!host) return;
+    const w = host.clientWidth || host.getBoundingClientRect().width || 1;
+    try { host.scrollBy({ left: direction * w, behavior: 'smooth' }); }
+    catch (e) { host.scrollLeft += direction * w; }
+  }
+  window.nextNotebookPage = function() { moveNotebookPage(1); };
+  window.prevNotebookPage = function() { moveNotebookPage(-1); };
 
   function emptyState(title, text) {
     return `<div class="empty-state">
@@ -358,6 +404,7 @@
     const tone = document.getElementById('reminderTone').value;
     const priority = document.getElementById('reminderPriority').value;
     const voice = document.getElementById('reminderVoice').checked;
+    const image = document.getElementById('reminderImage').value;
 
     if (!title || !date || !time) {
       showToast('Completa el título, la fecha y la hora.', 'warn');
@@ -367,11 +414,11 @@
     if (id) {
       const r = state.reminders.find(x => x.id === id);
       if (r) {
-        Object.assign(r, { title, note, date, time, tone, priority, voice, notifiedAt: null });
+        Object.assign(r, { title, note, date, time, tone, priority, voice, image, notifiedAt: null });
         saveState('Recordatorio actualizado.');
       }
     } else {
-      state.reminders.push({ id: uid(), title, note, date, time, tone, priority, voice, done: false, createdAt: Date.now(), notifiedAt: null });
+      state.reminders.push({ id: uid(), title, note, date, time, tone, priority, voice, image, done: false, createdAt: Date.now(), notifiedAt: null });
       saveState('Recordatorio guardado.');
     }
     resetForm();
@@ -392,6 +439,12 @@
     document.getElementById('reminderTone').value = r.tone || 'suave';
     document.getElementById('reminderPriority').value = r.priority || 'normal';
     document.getElementById('reminderVoice').checked = !!r.voice;
+    document.getElementById('reminderImage').value = r.image || '';
+    const imagePreview = document.getElementById('reminderImagePreview');
+    if (imagePreview) {
+      imagePreview.src = r.image || '';
+      imagePreview.style.display = r.image ? 'block' : 'none';
+    }
     syncToneUI();
     document.getElementById('formEyebrow').textContent = 'Editar';
     document.getElementById('formTitle').textContent = 'Editar recordatorio';
@@ -414,6 +467,10 @@
     syncToneUI();
     document.getElementById('reminderPriority').value = 'normal';
     document.getElementById('reminderVoice').checked = true;
+    const imageInput = document.getElementById('reminderImage');
+    if (imageInput) imageInput.value = '';
+    const imagePreview = document.getElementById('reminderImagePreview');
+    if (imagePreview) { imagePreview.src = ''; imagePreview.style.display = 'none'; }
     document.getElementById('formEyebrow').textContent = 'Nuevo';
     document.getElementById('formTitle').textContent = 'Crear recordatorio';
     document.getElementById('saveBtn').textContent = 'Guardar recordatorio';
@@ -448,6 +505,7 @@
   // -------------------- Ajustes --------------------
   function applySettings() {
     applyPalette(state.settings.palette, false);
+    applyAutoSeason();
     applyCustomColorsToInputs();
     setPaper(state.settings.paper, null, false);
     setFont(state.settings.font, false);
@@ -456,6 +514,9 @@
     const autoReadEl = document.getElementById('settingAutoReadPending'); if (autoReadEl) autoReadEl.checked = state.settings.autoReadPendingOnOpen !== false;
     document.getElementById('settingVoiceRate').value = state.settings.voiceRate || 0.95;
     document.getElementById('rateValue').textContent = String(state.settings.voiceRate || 0.95);
+    const autoSeason = document.getElementById('settingAutoSeason'); if (autoSeason) autoSeason.checked = !!state.settings.autoSeasonTheme;
+    const seasonMonth = document.getElementById('settingSeasonMonth'); if (seasonMonth) seasonMonth.value = String(state.settings.seasonPreview || (new Date().getMonth() + 1));
+    updateNotebookImagePreview();
     renderPalettes();
     syncPaperButtons();
     syncFontInputs();
@@ -503,6 +564,130 @@
   function rgbToHex(r,g,b) {
     return '#' + [r,g,b].map(v => Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');
   }
+
+  // -------------------- Imágenes del cuaderno --------------------
+  function compressImageFile(file, maxWidth, quality) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) { reject(new Error('No es imagen')); return; }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('No se pudo leer'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Imagen no válida'));
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try { resolve(canvas.toDataURL('image/jpeg', quality || 0.76)); }
+          catch (e) { reject(e); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.loadReminderImage = async function(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { showToast('Imagen muy grande. Usa una menor a 8 MB.', 'warn'); input.value = ''; return; }
+    try {
+      const data = await compressImageFile(file, 1100, 0.76);
+      document.getElementById('reminderImage').value = data;
+      const prev = document.getElementById('reminderImagePreview');
+      prev.src = data; prev.style.display = 'block';
+      showToast('Imagen lista para guardar.', 'success');
+    } catch (e) { showToast('No se pudo cargar la imagen.', 'warn'); }
+    input.value = '';
+  };
+
+  window.clearReminderImage = function() {
+    document.getElementById('reminderImage').value = '';
+    const prev = document.getElementById('reminderImagePreview');
+    if (prev) { prev.src = ''; prev.style.display = 'none'; }
+  };
+
+  window.pickSheetImage = function(id) {
+    sheetImageTargetId = id;
+    document.getElementById('sheetImageFile').click();
+  };
+
+  window.applySheetImage = async function(input) {
+    const file = input.files && input.files[0];
+    if (!file || !sheetImageTargetId) return;
+    try {
+      const data = await compressImageFile(file, 900, 0.72);
+      const r = state.reminders.find(x => x.id === sheetImageTargetId);
+      if (r) {
+        r.image = data;
+        saveState('Imagen de hoja guardada.');
+        renderCuaderno();
+        showToast('Imagen aplicada a la hoja.', 'success');
+      }
+    } catch (e) { showToast('No se pudo aplicar la imagen.', 'warn'); }
+    sheetImageTargetId = null;
+    input.value = '';
+  };
+
+  function updateNotebookImagePreview() {
+    const prev = document.getElementById('notebookImagePreview');
+    if (!prev) return;
+    if (state.settings.notebookImage) {
+      prev.src = state.settings.notebookImage;
+      prev.style.display = 'block';
+    } else {
+      prev.src = '';
+      prev.style.display = 'none';
+    }
+  }
+
+  window.loadNotebookImage = async function(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { showToast('Imagen muy grande. Usa una menor a 8 MB.', 'warn'); input.value = ''; return; }
+    try {
+      const data = await compressImageFile(file, 1100, 0.76);
+      state.settings.notebookImage = data;
+      saveState('Imagen del cuaderno guardada.');
+      updateNotebookImagePreview();
+      renderCuaderno();
+      showToast('Imagen del cuaderno aplicada.', 'success');
+    } catch (e) { showToast('No se pudo cargar la imagen.', 'warn'); }
+    input.value = '';
+  };
+
+  window.clearNotebookImage = function() {
+    state.settings.notebookImage = '';
+    saveState('Imagen del cuaderno quitada.');
+    updateNotebookImagePreview();
+    renderCuaderno();
+  };
+
+  function seasonForMonth(month) {
+    const m = Number(month);
+    return SEASONS.find(s => s.months.indexOf(m) !== -1) || SEASONS[0];
+  }
+
+  function applyAutoSeason() {
+    if (!state.settings.autoSeasonTheme) return;
+    const month = state.settings.seasonPreview
+      ? Number(state.settings.seasonPreview)
+      : (new Date().getMonth() + 1);
+    const season = seasonForMonth(month);
+    applyPalette(season.palette, false);
+  }
+
+  window.previewSeason = function() {
+    const month = parseInt(document.getElementById('settingSeasonMonth').value, 10);
+    const season = seasonForMonth(month);
+    state.settings.seasonPreview = String(month);
+    applyPalette(season.palette, true);
+    showToast(`Tema ${season.icon} ${season.name} aplicado.`, 'success');
+  };
 
   function renderPalettes() {
     const html = PALETTES.map(p => {
@@ -578,7 +763,10 @@
     state.settings.autoReadPendingOnOpen = document.getElementById('settingAutoReadPending') ? document.getElementById('settingAutoReadPending').checked : state.settings.autoReadPendingOnOpen;
     state.settings.voiceRate = parseFloat(document.getElementById('settingVoiceRate').value) || 0.95;
     document.getElementById('rateValue').textContent = String(state.settings.voiceRate);
+    const autoSeason = document.getElementById('settingAutoSeason');
+    if (autoSeason) state.settings.autoSeasonTheme = autoSeason.checked;
     saveState();
+    applyAutoSeason();
     if (state.settings.autoListen) startVoiceListening(true);
   };
 
