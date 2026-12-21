@@ -26,7 +26,7 @@
     { id: 'noche', name: 'Noche suave', desc: 'Sobrio y profundo', colors: { primary: '#5b7fa6', bg: '#f2f4f7', paper: '#fbfcfe', text: '#233041' } }
   ];
 
-  let state = loadState();
+  let state = null;
   let currentFilter = 'todos';
   let activeAlarmId = null;
   let recognition = null;
@@ -40,6 +40,25 @@
   let customAudio = null;
   let pendingAnnounceTimer = null;
   let pendingAnnounceDone = false;
+
+  // Memoria segura: en algunos móviles localStorage falla al abrir archivos file://
+  const memoryStore = {};
+  const storage = {
+    getItem(key) {
+      try { return localStorage.getItem(key); }
+      catch (e) { return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null; }
+    },
+    setItem(key, value) {
+      memoryStore[key] = String(value);
+      try { localStorage.setItem(key, value); } catch (e) {}
+    },
+    removeItem(key) {
+      delete memoryStore[key];
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+  };
+
+  state = loadState();
 
   function uid() {
     return 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
@@ -60,7 +79,7 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = storage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
@@ -73,12 +92,12 @@
     }
     const seeded = seedDemo();
     const fresh = { reminders: seeded, settings: { ...DEFAULT_SETTINGS } };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    storage.setItem(STORAGE_KEY, JSON.stringify(fresh));
     return fresh;
   }
 
   function saveState(msg) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storage.setItem(STORAGE_KEY, JSON.stringify(state));
     updateMemoryNote();
     if (msg) showToast(msg, 'success');
   }
@@ -1088,7 +1107,7 @@
       // trigger
       lastTriggeredMinute[r.id] = keyNow;
       r.notifiedAt = keyNow;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storage.setItem(STORAGE_KEY, JSON.stringify(state));
       triggerAlarm(r);
     });
   }
@@ -1206,7 +1225,7 @@
 
   window.confirmReset = function() {
     if (!confirm('Esto borrará tus recordatorios y ajustes guardados en este dispositivo. ¿Continuar?')) return;
-    localStorage.removeItem(STORAGE_KEY);
+    storage.removeItem(STORAGE_KEY);
     state = { reminders: [], settings: { ...DEFAULT_SETTINGS, customColors: { ...DEFAULT_SETTINGS.customColors } } };
     saveState();
     applySettings();
@@ -1255,14 +1274,28 @@
       // Actual auto start may be blocked by browser policies; user can tap.
     }
 
-    // service worker for PWA-like behavior (optional, safe if fails)
-    if ('serviceWorker' in navigator) {
+    // service worker solo en http/https (en archivos file:// no aplica)
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function showFatalError(err) {
+    console.error('Mi Agenda no pudo iniciar:', err);
+    try {
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#a45a4f;color:#fff;padding:14px 16px;border-radius:12px;font:14px system-ui,sans-serif;line-height:1.5;';
+      box.textContent = 'No se pudo iniciar Mi Agenda en este navegador. Abre el archivo con Chrome y comprueba que termine en .html';
+      document.body.appendChild(box);
+    } catch (e) {}
+  }
+
+  function boot() {
+    try { init(); } catch (err) { showFatalError(err); }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 
 })();
 
