@@ -15,6 +15,7 @@
     voiceRate: 0.95,
     customToneName: '',
     customToneData: '',
+    defaultTone: 'suave',
     autoReadPendingOnOpen: true,
     autoSeasonTheme: false,
     seasonPreview: '',
@@ -305,7 +306,9 @@
       const note = r.note ? `<p class="sheet-note">${esc(r.note)}</p>` : '';
       const doneBtn = r.done ? '' : `<button class="btn btn-primary btn-sm" onclick="toggleDone('${r.id}')">✓ Hecho</button>`;
       const image = r.image || state.settings.notebookImage || '';
-      const imageStyle = image ? ` style="background-image:linear-gradient(rgba(255,253,249,.74),rgba(255,253,249,.88)),url('${image}')"` : '';
+      const imageStyle = image
+        ? ` style="background-image:linear-gradient(rgba(255,253,249,.32),rgba(255,253,249,.52)),url('${image}');background-size:cover,auto;background-repeat:no-repeat,repeat;background-position:center,center"`
+        : '';
       return `<article class="sheet ${r.done ? 'done' : ''}"${imageStyle}>
         <div class="sheet-holes"><i></i><i></i><i></i></div>
         <button class="sheet-img-btn" onclick="pickSheetImage('${r.id}')" title="Poner imagen a esta hoja" aria-label="Cambiar imagen de la hoja">🖼️</button>
@@ -405,6 +408,7 @@
     const priority = document.getElementById('reminderPriority').value;
     const voice = document.getElementById('reminderVoice').checked;
     const image = document.getElementById('reminderImage').value;
+    state.settings.defaultTone = tone;
 
     if (!title || !date || !time) {
       showToast('Completa el título, la fecha y la hora.', 'warn');
@@ -463,7 +467,7 @@
     document.getElementById('reminderId').value = '';
     document.getElementById('reminderDate').value = todayISO();
     document.getElementById('reminderTime').value = defaultTime();
-    document.getElementById('reminderTone').value = 'suave';
+    document.getElementById('reminderTone').value = state.settings.defaultTone || 'suave';
     syncToneUI();
     document.getElementById('reminderPriority').value = 'normal';
     document.getElementById('reminderVoice').checked = true;
@@ -880,17 +884,23 @@
     row.style.display = sel.value === 'archivo' ? 'block' : 'none';
     if (nameEl) {
       nameEl.textContent = state.settings.customToneName
-        ? 'Tono seleccionado: ' + state.settings.customToneName
+        ? 'Tono activo: ' + state.settings.customToneName
         : 'Puedes cargar un audio desde tu música o tonos.';
     }
   }
 
   window.onToneChange = function() {
     const sel = document.getElementById('reminderTone');
-    if (sel && sel.value === 'archivo' && !state.settings.customToneData) {
-      showToast('Selecciona un archivo de audio para usarlo como tono.', 'warn');
-    }
+    if (!sel) return;
     syncToneUI();
+    if (sel.value === 'archivo' && !state.settings.customToneData) {
+      showToast('Carga un archivo de audio para activar «Mi música / tono».', 'warn');
+      return;
+    }
+    state.settings.defaultTone = sel.value;
+    saveState();
+    try { playTone(sel.value, 0.6); } catch (e) {}
+    showToast('Tono activado: ' + toneLabel(sel.value), 'success');
   };
 
   window.loadCustomToneFile = function(input) {
@@ -905,10 +915,14 @@
     reader.onload = () => {
       state.settings.customToneName = file.name;
       state.settings.customToneData = String(reader.result || '');
-      saveState('Tono personalizado guardado.');
+      state.settings.defaultTone = 'archivo';
+      const select = document.getElementById('reminderTone');
+      if (select) select.value = 'archivo';
+      saveState('Tono personalizado guardado y activado.');
       const audio = ensureCustomAudio();
       audio.src = state.settings.customToneData;
       syncToneUI();
+      try { playCustomTone(0.65); } catch (e) {}
     };
     reader.onerror = () => showToast('No se pudo cargar el archivo de audio.', 'warn');
     reader.readAsDataURL(file);
